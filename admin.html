@@ -8,7 +8,7 @@
 </style></head>
 <body><main class="wrap">
 <div class="brand"><div class="logo">광장</div><div><h1>기기 승인 관리</h1><div class="muted">관리자 전용 · 기기 등록 요청을 확인하고 승인합니다.</div></div></div>
-<section id="loginCard" class="card"><h2>관리자 비밀번호 확인</h2><p class="muted">관리자 페이지에 접속할 때마다 비밀번호를 입력하는 테스트 화면입니다.</p><label for="adminPassword">관리자 비밀번호</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력"><button id="loginBtn" class="primary">관리자 로그인</button><p id="loginError" class="muted" style="color:#b42336" aria-live="polite"></p><p class="muted">테스트용 비밀번호: <b>1234</b><br>※ 이 비밀번호는 HTML 소스에서 확인할 수 있으므로 실제 운영용으로 사용하면 안 됩니다.</p></section>
+<section id="loginCard" class="card"><h2>관리자 비밀번호 확인</h2><p class="muted">관리자 페이지에 접속할 때마다 비밀번호를 입력하는 테스트 화면입니다.</p><label for="adminPassword">관리자 비밀번호</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력"><button id="loginBtn" class="primary">관리자 로그인</button><p id="loginError" class="muted" style="color:#b42336" aria-live="polite"></p><p class="muted">현재 테스트 비밀번호: <b>cloud0322</b><br>※ 이 비밀번호는 HTML 소스에서 확인할 수 있으므로 실제 운영용으로 사용하면 안 됩니다.</p></section>
 <section id="dashboard" class="hidden">
 <div class="card"><div class="topline"><h2 style="margin:0">승인 대기 요청</h2><button id="logoutBtn" class="logout">로그아웃</button></div><p class="muted">직원용 index.html에서 등록 요청한 기기가 표시됩니다.</p><div id="pendingList"></div></div>
 <div class="card"><h2>승인된 기기</h2><div id="approvedList"></div></div>
@@ -18,7 +18,7 @@
 <script>
 (()=>{
  const KEY='gwangjang_device_requests_demo_v1';
- const DEMO_PASSWORD='1234'; // 화면 테스트 전용. 실제 비밀번호를 여기에 넣으면 안 됩니다.
+ const DEMO_PASSWORD='cloud0322'; // 화면 테스트 전용. 실제 비밀번호를 여기에 넣으면 안 됩니다.
  const $=id=>document.getElementById(id);
  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){return[]}};
  const write=x=>localStorage.setItem(KEY,JSON.stringify(x));
