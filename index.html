@@ -151,13 +151,13 @@
       gap: 8px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, auto);
-      grid-auto-flow: column;   /* 모바일: 위에서 아래로 채움 (왼쪽 3개 / 오른쪽 3개) */
+      grid-auto-flow: column;
     }
     @media (min-width: 640px) {
       .type-chip-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         grid-template-rows: repeat(2, auto);
-        grid-auto-flow: row;    /* PC: 위 3개 / 아래 3개 */
+        grid-auto-flow: row;
       }
     }
     .picker-chip.active {
@@ -189,7 +189,7 @@
       box-shadow: 0 4px 14px rgba(101, 84, 192, 0.06);
     }
 
-    /* 거래처 내 다중 모델 미니 테이블 (아이폰 17 한 줄 정렬 최적화) */
+    /* 거래처 내 다중 모델 미니 테이블 */
     .store-model-table {
       width: 100%;
       table-layout: fixed;
@@ -353,16 +353,73 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 기기 등록 테스트 게이트: 화면 흐름 확인용이며 서버 보안 기능은 아님 */
-    #deviceGate { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.72); backdrop-filter:blur(8px); }
-    #deviceGate .gate-card { width:min(100%,420px); background:#fff; border-radius:24px; padding:26px; box-shadow:0 24px 80px rgba(0,0,0,.28); }
-    #deviceGate .gate-logo { width:44px;height:44px;border-radius:14px;background:#6554c0;color:#fff;display:grid;place-items:center;font-weight:900;margin-bottom:18px; }
-    #deviceGate input { width:100%; border:1px solid #dbe2ec; border-radius:12px; padding:13px 14px; font-size:15px; outline:none; }
-    #deviceGate input:focus { border-color:#6554c0; box-shadow:0 0 0 3px rgba(101,84,192,.12); }
-    #deviceGate button { width:100%; border:0; border-radius:12px; padding:14px; background:#6554c0; color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
-    #deviceGate .gate-muted { color:#718096;font-size:12px;line-height:1.6; }
-    #deviceGate .gate-status { padding:14px;border-radius:14px;background:#f3f1ff;color:#5141a5;font-weight:700;font-size:14px;line-height:1.6; }
-
+    /* 기기 등록 승인 게이트 */
+    #deviceGate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+    }
+    #deviceGate .gate-card {
+      width: min(100%, 420px);
+      background: #fff;
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+    }
+    #deviceGate .gate-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #6554c0;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+    #deviceGate input {
+      width: 100%;
+      border: 1px solid #dbe2ec;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+    #deviceGate input:focus {
+      border-color: #6554c0;
+      box-shadow: 0 0 0 3px rgba(101, 84, 192, 0.12);
+    }
+    #deviceGate button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      background: #6554c0;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    #deviceGate .gate-muted {
+      color: #718096;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    #deviceGate .gate-status {
+      padding: 14px;
+      border-radius: 14px;
+      background: #f3f1ff;
+      color: #5141a5;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;">
@@ -381,24 +438,21 @@
       </div>
       <div id="gateWaiting" hidden>
         <div class="gate-status" id="gateStatusText">관리자 승인 대기 중입니다.</div>
-        <p class="gate-muted" style="margin:12px 0 0">관리자가 승인하면 이 화면에서 자동으로 대시보드에 진입합니다. 테스트용 승인 정보는 같은 브라우저에서만 공유됩니다.</p>
+        <p class="gate-muted" style="margin:12px 0 0">관리자가 승인하면 다음 접속부터 자동으로 대시보드에 진입합니다.</p>
         <button id="gateRefreshBtn" type="button" style="margin-top:16px">승인 상태 확인</button>
       </div>
       <div id="gateRejected" hidden>
         <div class="gate-status" style="background:#fff1f2;color:#b42336">등록 요청이 거절되었거나 기기가 차단되었습니다.</div>
         <button id="gateRetryBtn" type="button" style="margin-top:16px">다시 등록 요청</button>
       </div>
-      <p class="gate-muted" style="margin:18px 0 0">※ 현재는 화면 테스트용입니다. 실제 직원·관리자 기기 간 승인 공유 및 데이터 보호는 서버 연결 후 적용됩니다.</p>
+      <p class="gate-muted" style="margin:18px 0 0">※ 최초 1회 승인 완료 후 해당 기기에서 실적 현황을 조회할 수 있습니다.</p>
     </div>
   </section>
 
   <div class="app-shell">
-    <!-- ========================================================= -->
-    <!-- 상단 고정(Sticky) 컴팩트 모바일 헤더                      -->
-    <!-- ========================================================= -->
+    <!-- 상단 고정(Sticky) 컴팩트 모바일 헤더 -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e5eaf2] px-4 py-3">
       <div class="flex items-center justify-between gap-2">
-        <!-- 좌측: '광장' 보라색 로고 + 타이틀 -->
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="inline-flex items-center justify-center px-2.5 h-8 rounded-xl bg-[#6554c0] text-white font-extrabold text-[13px] tracking-tight flex-shrink-0 shadow-sm">
             광장
@@ -413,7 +467,6 @@
           </div>
         </div>
 
-        <!-- 우측: 관리자 잠금 RAW 반영 버튼 -->
         <div class="flex items-center gap-1.5 flex-shrink-0" style="display:none !important;">
           <button id="openAdminModalBtn" type="button" title="관리자 전용 RAW 데이터 반영" class="inline-flex items-center gap-1.5 bg-[#162237] active:scale-95 text-white font-bold text-[12px] px-3 py-2 rounded-xl transition cursor-pointer shadow-sm">
             <svg class="w-3.5 h-3.5 text-[#a78bfa]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -424,7 +477,6 @@
         </div>
       </div>
 
-      <!-- 2행: 최근 RAW 반영 시각 기준 배지 바 -->
       <div class="mt-2 pt-2 border-t border-[#f1f4f9] flex items-center justify-between gap-2">
         <span class="badge badge-teal text-[11.5px]">
           <span class="w-1.5 h-1.5 rounded-full bg-[#078b83] animate-pulse"></span>
@@ -436,16 +488,11 @@
       </div>
     </header>
 
-    <!-- ========================================================= -->
-    <!-- 메인 콘텐츠 영역 (3개 탭 전환)                            -->
-    <!-- ========================================================= -->
+    <!-- 메인 콘텐츠 영역 (3개 탭 전환) -->
     <main class="px-3.5 pt-3.5 space-y-4">
 
-      <!-- ======================================================= -->
-      <!-- TAB 1: 실시간 현황                                      -->
-      <!-- ======================================================= -->
+      <!-- TAB 1: 실시간 현황 -->
       <section id="tab-overview" class="tab-panel space-y-3.5">
-        <!-- 1) 메인 무선 전체실적 히어로 카드 (아이폰 17 한 줄 정렬 최적화) -->
         <div class="card p-3.5 bg-gradient-to-br from-white via-white to-[#f6f4ff] border-[#ddd6fe]">
           <div class="flex items-start justify-between gap-1.5">
             <div class="min-w-0">
@@ -472,7 +519,6 @@
             </div>
           </div>
 
-          <!-- NEW H/S vs 중고 비율 바 -->
           <div class="mt-3">
             <div class="w-full h-2.5 rounded-full bg-[#edf1f7] overflow-hidden flex">
               <div id="heroNewBar" class="h-full bg-[#6554c0] transition-all duration-300" style="width: 0%;"></div>
@@ -481,7 +527,6 @@
           </div>
         </div>
 
-        <!-- 2) 하단 2열 KPI: 인터넷 전체 + 동판/단품, IPTV 동판 TV -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="card p-3.5 min-w-0 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
@@ -509,23 +554,15 @@
           </div>
         </div>
 
-        <!-- 3) 6대 개통유형 분포 카드 -->
         <div class="card p-4">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-[14.5px] font-extrabold text-[#162237]">6대 개통유형 분포</h2>
             <span id="newVsUsedSummary" class="badge badge-slate text-[11px]">NEW H/S 0건 · 중고 0건</span>
           </div>
-
-          <!-- 시각적 스택 바 (Stacked Bar) -->
           <div id="typeStackBar" class="w-full h-3 rounded-full bg-[#edf1f7] overflow-hidden flex my-2.5"></div>
-
-          <!-- 2x3 미니 칩 그리드 -->
-          <div id="typeMiniChipGrid" class="type-chip-grid">
-            <!-- JS 동적 렌더링 -->
-          </div>
+          <div id="typeMiniChipGrid" class="type-chip-grid"></div>
         </div>
 
-        <!-- 영업사원별 판매순위 리스트 -->
         <div class="card p-4">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -534,11 +571,9 @@
             </div>
             <span class="badge badge-teal text-[11px]">터치 상세 ↗</span>
           </div>
-          <div id="overviewSpRankList" class="space-y-2.5">
-            <!-- JS 동적 렌더링 -->
-          </div>
+          <div id="overviewSpRankList" class="space-y-2.5"></div>
         </div>
-        <!-- 대표모델 판매순위 TOP 7 리스트 (S열 대표모델 기준) -->
+
         <div class="card p-4">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -547,18 +582,12 @@
             </div>
             <span class="badge badge-purple text-[11px]">TOP 7</span>
           </div>
-          <div id="overviewModelRankList" class="space-y-2.5">
-            <!-- JS 동적 렌더링 -->
-          </div>
+          <div id="overviewModelRankList" class="space-y-2.5"></div>
         </div>
-
       </section>
 
-      <!-- ======================================================= -->
-      <!-- TAB 2: 사원별 비교 (7명 4x2 그리드 + %점유율 + 다중모델) -->
-      <!-- ======================================================= -->
+      <!-- TAB 2: 사원별 비교 -->
       <section id="tab-salesperson" class="tab-panel hidden space-y-3.5">
-        <!-- 1) 영업사원 7명 + 전체 = 4명씩 2줄 그리드 -->
         <div class="bg-white border border-[#e5eaf2] rounded-2xl p-3.5">
           <div class="flex items-center justify-between mb-2.5 px-0.5">
             <span class="text-xs font-extrabold text-[#162237]">영업사원 선택</span>
@@ -566,17 +595,11 @@
               ↻ 전체보기
             </button>
           </div>
-          <div id="salespersonPicker" class="picker-grid-4x2" role="group" aria-label="영업사원 선택 그리드">
-            <!-- JS 동적 렌더링 -->
-          </div>
+          <div id="salespersonPicker" class="picker-grid-4x2" role="group" aria-label="영업사원 선택 그리드"></div>
         </div>
 
-        <!-- 2) 선택 실적 요약 카드 (.agencycard) - NEW H/S -> 중고 -> 유선 순서 & 사원별 % 표시 -->
-        <div id="selectedSpSummaryCard" class="agencycard">
-          <!-- JS 동적 렌더링 -->
-        </div>
+        <div id="selectedSpSummaryCard" class="agencycard"></div>
 
-        <!-- 3) 거래처·모델 전체 검색창 & 기본순 / 무선판매많은순 / 유선판매많은순 정렬 바 -->
         <div class="card p-3 space-y-2.5">
           <div class="relative w-full">
             <input id="spStoreSearchInput" type="text" placeholder="거래처명 또는 모델명(색상/용량) 검색..." class="w-full bg-[#f8fafd] border border-[#e5eaf2] rounded-xl pl-8 pr-3 py-2 text-[13px] font-medium text-[#162237] focus:outline-none focus:border-[#6554c0]" />
@@ -598,7 +621,6 @@
           </div>
         </div>
 
-        <!-- 4) 거래처별 다중 모델 그룹핑 실적 & 잔여재고 리스트 -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-[13.5px] font-extrabold text-[#162237]">
@@ -606,22 +628,15 @@
             </h3>
             <span id="spLowStockCountBadge" class="badge badge-red text-[11px]">재고주의 0곳</span>
           </div>
-
-          <div id="spStoreGroupedList" class="space-y-3">
-            <!-- JS 동적 렌더링 -->
-          </div>
+          <div id="spStoreGroupedList" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- ======================================================= -->
-      <!-- TAB 3: 대표모델 분석 (색상 제외 순수 모델 기준)          -->
-      <!-- ======================================================= -->
+      <!-- TAB 3: 대표모델 분석 -->
       <section id="tab-model" class="tab-panel hidden space-y-3.5">
-        <!-- 상단 요약 배너 -->
         <div class="card p-4 bg-gradient-to-r from-[#162237] to-[#263654] text-white border-0">
           <div class="flex items-center justify-between">
             <div>
-              
               <h2 class="text-base font-extrabold mt-0.5">대표모델별 판매 · 재고 심층분석</h2>
             </div>
             <span id="modelTotalKindsBadge" class="bg-white/15 text-white text-xs font-extrabold px-2.5 py-1 rounded-full">
@@ -633,16 +648,11 @@
           </p>
         </div>
 
-        <!-- 대표모델 아코디언/카드 리스트 -->
-        <div id="modelAccordionList" class="space-y-3">
-          <!-- JS 동적 렌더링 -->
-        </div>
+        <div id="modelAccordionList" class="space-y-3"></div>
       </section>
     </main>
 
-    <!-- ========================================================= -->
-    <!-- 하단 고정(Fixed Bottom) 앱 내비게이션 바 (엄지 최적화)    -->
-    <!-- ========================================================= -->
+    <!-- 하단 고정(Fixed Bottom) 앱 내비게이션 바 -->
     <nav class="bottom-nav" role="tablist" aria-label="하단 메인 메뉴">
       <button type="button" class="nav-item active" data-tab="tab-overview" role="tab" aria-selected="true">
         <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
@@ -667,9 +677,7 @@
     </nav>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 1단계: 관리자 비밀번호 인증 모달 (d13225650#)              -->
-  <!-- ========================================================= -->
+  <!-- 1단계: 관리자 비밀번호 인증 모달 -->
   <div id="adminAuthModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="sheet-panel max-w-[400px]">
       <div class="w-full flex justify-center pt-2.5 pb-1 sm:hidden">
@@ -705,17 +713,13 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 2단계: 관리자 RAW 데이터 입력 바텀시트 모달               -->
-  <!-- ========================================================= -->
+  <!-- 2단계: 관리자 RAW 데이터 입력 바텀시트 모달 -->
   <div id="adminModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminSheetTitle">
     <div class="sheet-panel">
-      <!-- 바텀시트 드래그 핸들 -->
       <div class="w-full flex justify-center pt-2.5 pb-1 sm:hidden">
         <span class="w-10 h-1.5 rounded-full bg-[#cbd5e1]"></span>
       </div>
 
-      <!-- 헤더 -->
       <div class="px-5 py-3.5 border-b border-[#e5eaf2] flex items-center justify-between bg-[#f8fafd]">
         <div class="flex items-center gap-2">
           <span class="px-2 h-7 rounded-lg bg-[#6554c0] text-white flex items-center justify-center font-extrabold text-xs">광장 RAW</span>
@@ -729,7 +733,6 @@
         </button>
       </div>
 
-      <!-- 본문 -->
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1">
         <div class="bg-[#f4f6fa] p-3 rounded-2xl border border-[#e5eaf2] space-y-2">
           <label for="adminCsvFile" class="block text-[11.5px] font-extrabold text-[#162237]">CSV / 엑셀 텍스트 파일 불러오기</label>
@@ -764,7 +767,6 @@
         </div>
       </div>
 
-      <!-- 푸터 버튼 -->
       <div class="px-5 py-3.5 border-t border-[#e5eaf2] bg-[#f8fafd] flex items-center justify-between gap-2">
         <button id="resetDefaultDataBtn" type="button" class="px-3 py-2.5 rounded-xl border border-[#e5eaf2] bg-white text-xs font-bold text-[#cd5362] cursor-pointer">
           초기화
@@ -784,18 +786,7 @@
   <!-- 토스트 알림 컨테이너 -->
   <div id="toastBox"></div>
 
-  <!-- ========================================================= -->
-  <!-- 광장대리점 실시간 실적 대시보드 애플리케이션 로직         -->
-  <!-- ========================================================= -->
   <script>
-    /**
-     * 0-1. 접속자 수 집계 (익명)
-     *  - 이름, 기기 정보 등 개인을 알 수 있는 값은 보내지 않습니다.
-     *  - 기기마다 임의로 만든 번호(예: Dk3f9a)만 보내고, 시트에서 "몇 명이 접속했는지"만 셉니다.
-     *  - ACCESS_LOG_URL 에 구글 Apps Script 웹앱 주소를 붙여넣으면 시작됩니다. (비어 있으면 아무것도 하지 않음)
-     *  - 같은 기기는 1시간에 한 번만 기록합니다. (열어둔 채로 시간이 지나 다시 보면 그 시간대로 기록)
-     *  - 내 기기는 한 번만 기존주소/?nolog=1 로 접속하면 기록에서 빠집니다. (다시 기록: ?nolog=1)
-     */
     const ACCESS_LOG_URL = 'https://script.google.com/macros/s/AKfycbwxa-AuY_7reF-WxNnWuHoVbLbWiJDwan4Iog2KZ7sL_D7Oupgd7_JT06H3w8GZocNT/exec';
     const accessLogger = (() => {
       const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -809,34 +800,25 @@
         lsSet('gj_device', device);
       }
       let lastLoggedHour = '';
-      const hourKey = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 13); // 예: 2026-12-07 14
+      const hourKey = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 13);
       return function log() {
         try {
           if (!ACCESS_LOG_URL || lsGet('gj_nolog') === '1') return;
           const key = hourKey();
-          if (key === lastLoggedHour) return;   // 같은 시간대 중복 전송 방지
+          if (key === lastLoggedHour) return;
           lastLoggedHour = key;
           fetch(ACCESS_LOG_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ device: device }) }).catch(() => {});
-        } catch (e) { /* 기록 실패는 화면 동작에 영향 없음 */ }
+        } catch (e) {}
       };
     })();
-    // 화면을 열어둔 채 시간이 지나 다시 볼 때도 그 시간대 접속으로 집계
-    
-// 최초 사이트 접속 시 기록
-accessLogger();
 
-// 화면을 열어둔 채 시간이 지나거나
-// 다른 앱에서 돌아왔을 때도 기록
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
     accessLogger();
-  }
-});
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        accessLogger();
+      }
+    });
 
-
-    /**
-     * 0. 보안 정책: 마우스 우클릭 금지 및 개발자 도구 단축키 차단
-     */
     document.addEventListener('contextmenu', function (e) {
       e.preventDefault();
       return false;
@@ -859,9 +841,6 @@ document.addEventListener('visibilitychange', () => {
 
     const ADMIN_PASSWORD = 'd13225650#';
 
-    /**
-     * 1. 광장대리점 영업사원 7명 고정 목록 (4명씩 2줄 그리드 배치용)
-     */
     const TEAM_SALESPERSONS = [
       '강창규',
       '김경호',
@@ -872,19 +851,10 @@ document.addEventListener('visibilitychange', () => {
       '이근용'
     ];
 
-    /**
-     * 1-1. 마기팀 판매건 (무선/유선)
-     *      - 전체 실적(실시간 현황 KPI, 대표모델 순위 등)에는 합산
-     *      - 영업사원별 판매순위 / 사원별 비교 화면에는 표시하지 않음
-     *      (담당 값에 '마기'가 들어가 있으면 마기팀으로 처리: 예) 마기팀, 마기 팀)
-     */
     function isMagiTeam(name) {
       return String(name ?? '').replace(/\s/g, '').includes('마기');
     }
 
-    /**
-     * 2. 개통유형 상수 정의 (NEW H/S vs 중고 구분)
-     */
     const OPENING_TYPES = [
       { key: '신규', label: '신규', group: 'newhs', color: '#6554c0', badgeClass: 'badge-purple' },
       { key: 'MNP', label: 'MNP', group: 'newhs', color: '#078b83', badgeClass: 'badge-teal' },
@@ -894,69 +864,45 @@ document.addEventListener('visibilitychange', () => {
       { key: '중고기변', label: '중고기변', group: 'used', color: '#64748b', badgeClass: 'badge-slate' }
     ];
 
-    /**
-     * 3. 광장대리점 7명 영업사원 초기 샘플 데이터
-     */
     const INITIAL_RECORDS = [
-      // 강창규
       { salesperson: '강창규', region: '광장1권역', store: '광장직영본점', model: '갤럭시 S26 울트라 512G (화이트)', 신규: 4, MNP: 7, 기변: 6, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 6, tv: 5, stock: 11 },
       { salesperson: '강창규', region: '광장1권역', store: '광장직영본점', model: '아이폰 18 프로 256G (검정)', 신규: 3, MNP: 5, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 2, stock: 2 },
       { salesperson: '강창규', region: '광장1권역', store: '구의역중앙점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 3, 중고MNP: 4, 중고기변: 2, internet: 2, tv: 1, stock: 20 },
-
-      // 김경호
       { salesperson: '김경호', region: '광장2권역', store: '건대입구로데오점', model: '아이폰 18 프로 256G (검정)', 신규: 5, MNP: 8, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 5, tv: 4, stock: 8 },
       { salesperson: '김경호', region: '광장2권역', store: '건대입구로데오점', model: '갤럭시 Z 플립7 256G (민트)', 신규: 2, MNP: 3, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 2, tv: 1, stock: 0 },
       { salesperson: '김경호', region: '광장2권역', store: '자양사거리점', model: '갤럭시 S26 256G (실버)', 신규: 3, MNP: 4, 기변: 5, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 3, stock: 14 },
-
-      // 김아람
       { salesperson: '김아람', region: '강변/천호권', store: '강변테크노마트점', model: '갤럭시 S26 울트라 512G (티타늄)', 신규: 3, MNP: 6, 기변: 6, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 5, tv: 4, stock: 9 },
       { salesperson: '김아람', region: '강변/천호권', store: '강변테크노마트점', model: '아이폰 18 128G (화이트)', 신규: 4, MNP: 4, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 2, stock: 2 },
       { salesperson: '김아람', region: '강변/천호권', store: '천호현대백화점앞점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 2, 중고MNP: 3, 중고기변: 2, internet: 1, tv: 1, stock: 15 },
-
-      // 김요한
       { salesperson: '김요한', region: '성수/왕십리권', store: '성수연무장길점', model: '아이폰 18 프로 256G (실버)', 신규: 4, MNP: 6, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 6 },
       { salesperson: '김요한', region: '성수/왕십리권', store: '성수연무장길점', model: '아이폰 18 128G (블랙)', 신규: 3, MNP: 4, 기변: 2, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 2, tv: 1, stock: 7 },
       { salesperson: '김요한', region: '성수/왕십리권', store: '왕십리역사점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 4, 중고MNP: 5, 중고기변: 3, internet: 2, tv: 2, stock: 22 },
-
-      // 박인규
       { salesperson: '박인규', region: '군자/중곡권', store: '군자역사거리점', model: '갤럭시 S26 256G (블랙)', 신규: 4, MNP: 5, 기변: 5, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 5, tv: 4, stock: 11 },
       { salesperson: '박인규', region: '군자/중곡권', store: '군자역사거리점', model: '갤럭시 S26 울트라 512G (화이트)', 신규: 2, MNP: 4, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 2 },
       { salesperson: '박인규', region: '군자/중곡권', store: '아차산역점', model: '갤럭시 A56 5G (블랙)', 신규: 3, MNP: 2, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 2, stock: 18 },
-
-      // 유승현
       { salesperson: '유승현', region: '잠실/송파권', store: '잠실새내역점', model: '갤럭시 S26 256G (실버)', 신규: 3, MNP: 6, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 9 },
       { salesperson: '유승현', region: '잠실/송파권', store: '잠실새내역점', model: '갤럭시 Z 플립7 256G (크림)', 신규: 3, MNP: 4, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 3, stock: 1 },
       { salesperson: '유승현', region: '잠실/송파권', store: '석촌호수점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 3, 중고MNP: 3, 중고기변: 2, internet: 2, tv: 1, stock: 16 },
-
-      // 이근용
       { salesperson: '이근용', region: '화양/어린이대공원권', store: '어린이대공원역점', model: '갤럭시 A56 5G (화이트)', 신규: 4, MNP: 5, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 12 },
       { salesperson: '이근용', region: '화양/어린이대공원권', store: '어린이대공원역점', model: '갤럭시 S26 256G (화이트)', 신규: 2, MNP: 4, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 2, tv: 2, stock: 2 },
       { salesperson: '이근용', region: '화양/어린이대공원권', store: '화양사거리점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 2, 중고MNP: 3, 중고기변: 2, internet: 2, tv: 1, stock: 14 }
     ];
 
-    // 전역 앱 상태
     const state = {
       records: JSON.parse(JSON.stringify(INITIAL_RECORDS)),
       lastRawUploadedAt: '엑셀 불러오는 중...',
       isAdminAuthenticated: false,
       selectedSalesperson: 'ALL',
-      spSortMode: 'default', // 'default' | 'highWireless' | 'highWire'
+      spSortMode: 'default',
       spSearchQuery: '',
       expandedModelName: '갤럭시 S26 울트라 512G'
     };
 
-    /**
-     * 4. 모델명 정규화 (색상 괄호 제거 -> 대표모델 TOP & 대표모델 분석 전용)
-     *    예: '갤럭시 S26 울트라 512G (화이트)' -> '갤럭시 S26 울트라 512G'
-     */
     function stripModelColor(modelName) {
       if (!modelName) return '기타단말';
       return modelName.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    /**
-     * 5. 집계 헬퍼 함수 (NEW H/S, 중고, 인터넷, IPTV, 유선)
-     */
     function getRecordNewHs(r) {
       return (r.신규 || 0) + (r.MNP || 0) + (r.기변 || 0);
     }
@@ -970,12 +916,10 @@ document.addEventListener('visibilitychange', () => {
     }
 
     function getRecordWire(r) {
-      // 유선 판매 실적은 초고속만 집계하고 IPTV는 별도 표시
       return (r.internet || 0);
     }
 
     function formatKoreanTimestamp(date = new Date()) {
-      // 접속자 기기 시간대와 무관하게 항상 한국 시간(KST)으로 표시
       const parts = new Intl.DateTimeFormat('ko-KR', {
         timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric',
         hour: '2-digit', minute: '2-digit', hour12: false
@@ -984,20 +928,13 @@ document.addEventListener('visibilitychange', () => {
       return `${parts.month}월 ${parts.day}일 ${hh}:${parts.minute} 기준 반영`;
     }
 
-    /**
-     * 6. 상단 헤더 업데이트 (최근 RAW 반영 시각 기준)
-     */
     function updateHeader() {
       document.getElementById('lastRawTimestampText').textContent = state.lastRawUploadedAt;
-
       const uniqueStores = new Set(state.records.map(r => `${r.salesperson}__${r.store}`)).size;
       const spSet = new Set([...TEAM_SALESPERSONS, ...state.records.map(r => r.salesperson).filter(n => !isMagiTeam(n))]);
       document.getElementById('totalStoreSummaryMini').textContent = `거래처 ${uniqueStores}곳 · 영업사원 ${spSet.size}명`;
     }
 
-    /**
-     * 7. TAB 1: 실시간 현황 렌더링
-     */
     function renderOverviewTab() {
       const records = state.records;
 
@@ -1017,7 +954,6 @@ document.addEventListener('visibilitychange', () => {
 
       const totalWireless = totalNewHs + totalUsed;
 
-      // 1) 무선 전체실적 히어로 카드
       document.getElementById('kpiTotalWireless').textContent = totalWireless.toLocaleString();
       document.getElementById('kpiHeroNewHs').textContent = `${totalNewHs}건`;
       document.getElementById('kpiHeroUsed').textContent = `${totalUsed}건`;
@@ -1028,14 +964,12 @@ document.addEventListener('visibilitychange', () => {
       document.getElementById('heroNewBar').style.width = `${newPct}%`;
       document.getElementById('heroUsedBar').style.width = `${usedPct}%`;
 
-      // 2) 인터넷 초고속 동판/단품 구분 & IPTV 전체 건수
       document.getElementById('kpiTotalInternet').textContent = totalInternet.toLocaleString();
       document.getElementById('kpiInternetDongpan').textContent = `${totalInternetDongpan.toLocaleString()}건`;
       document.getElementById('kpiInternetSingle').textContent = `${totalInternetSingle.toLocaleString()}건`;
       document.getElementById('kpiTvDongpan').textContent = `${totalTvDongpan.toLocaleString()}건`;
       document.getElementById('kpiTotalTv').textContent = totalTvDongpan.toLocaleString();
 
-      // 3) 6대 개통유형 분포
       document.getElementById('newVsUsedSummary').textContent = `NEW H/S ${totalNewHs}건 · 중고 ${totalUsed}건`;
       document.getElementById('typeStackBar').innerHTML = OPENING_TYPES.map(t => {
         const pct = totalWireless > 0 ? (typeTotals[t.key] / totalWireless) * 100 : 0;
@@ -1059,13 +993,10 @@ document.addEventListener('visibilitychange', () => {
         `;
       }).join('');
 
-      // 4) 대표모델 판매순위 TOP 7 (색상 괄호 제거 후 순수 모델명 기준으로 상위 7개만 합산)
       const modelMap = {};
       records.forEach(r => {
         const sales = getRecordWireless(r);
-        if (sales <= 0) return; // 유선/재고/실적 없는 항목은 TOP에서 제외
-        // 첫 페이지 TOP 7만 S열 대표모델 기준으로 집계.
-        // S열이 비어 있는 행은 AH열 세부 모델명으로 보완해 누락 방지.
+        if (sales <= 0) return;
         const rankingSource = r.representativeModel || r.model;
         const baseModel = stripModelColor(rankingSource);
         if (!baseModel || baseModel === '허수' || baseModel === '유선' || baseModel === '재고' || baseModel === '중고가입') return;
@@ -1101,7 +1032,6 @@ document.addEventListener('visibilitychange', () => {
         `;
       }).join('');
 
-      // 5) 영업사원별 판매순위
       const spMap = {};
       TEAM_SALESPERSONS.forEach(name => {
         spMap[name] = { salesperson: name, region: '', wireless: 0, newHs: 0, used: 0, wire: 0 };
@@ -1145,15 +1075,7 @@ document.addEventListener('visibilitychange', () => {
       }).join('');
     }
 
-    /**
-     * 8. TAB 2: 사원별 비교 렌더링
-     *    - 영업사원 7명 (강창규/김경호/김아람/김요한/박인규/유승현/이근용) + 전체 = 4명씩 2줄 그리드
-     *    - 요약 카드: NEW H/S -> 중고 -> 유선 순서 & 광장대리점 전체 대비 사원별 % 표시
-     *    - 검색창 + 기본순 / 무선판매많은순 / 유선판매많은순 정렬
-     *    - 거래처별 다중 모델 그룹핑 표/카드 리스트
-     */
     function renderSalespersonTab() {
-      // 전체(합계/점유율/전체 보기)에는 마기팀 포함, 사원 버튼(7명)에는 마기팀 미표시
       const records = state.records;
 
       let agencyTotalNewHs = 0;
@@ -1161,7 +1083,6 @@ document.addEventListener('visibilitychange', () => {
       let agencyTotalInternet = 0;
       let agencyTotalTv = 0;
 
-      // 사원 선택 버튼 순서 (마기팀 포함 8개)
       const PICKER_NAMES = ['강창규', '김경호', '김아람', '김요한', '마기팀', '박인규', '유승현', '이근용'];
       const spAgg = {};
       PICKER_NAMES.forEach(name => {
@@ -1171,7 +1092,6 @@ document.addEventListener('visibilitychange', () => {
       records.forEach(r => {
         const nh = getRecordNewHs(r);
         const us = getRecordUsed(r);
-        const wr = getRecordWire(r);
 
         agencyTotalNewHs += nh;
         agencyTotalUsed += us;
@@ -1187,9 +1107,7 @@ document.addEventListener('visibilitychange', () => {
       });
 
       const spList = PICKER_NAMES.map(name => spAgg[name]);
-      const agencyTotalWireless = agencyTotalNewHs + agencyTotalUsed;
 
-      // 1) 사원 8명(4명씩 2줄) + 전체 버튼(맨 아래 가로 전체)
       const pickerEl = document.getElementById('salespersonPicker');
       pickerEl.innerHTML = spList.map(sp => `
         <button type="button" class="picker-chip ${state.selectedSalesperson === sp.salesperson ? 'active' : ''}" onclick="selectSpChip('${sp.salesperson.replace(/'/g, "\\'")}')">
@@ -1198,13 +1116,11 @@ document.addEventListener('visibilitychange', () => {
         </button>
       `).join('');
 
-      // 상단 '전체보기' 버튼: 전체 선택 중이면 강조 표시
       const resetBtnEl = document.getElementById('resetSpFilterBtn');
       resetBtnEl.className = state.selectedSalesperson === 'ALL'
         ? 'text-[11px] font-extrabold text-white bg-[#6554c0] px-2.5 py-1 rounded-full cursor-pointer'
         : 'text-[11px] font-bold text-[#6554c0] px-2.5 py-1 cursor-pointer';
 
-      // 2) 선택 실적 요약 카드 (.agencycard)
       const isAll = state.selectedSalesperson === 'ALL';
       const targetRecords = isAll
         ? records
@@ -1248,7 +1164,6 @@ document.addEventListener('visibilitychange', () => {
           <p class="text-[10.5px] leading-tight font-bold text-[#078b83] text-right whitespace-nowrap">유선(초고속) ${selInternet}건</p>
         </div>
 
-        <!-- NEW HS -> 중고 -> 초고속 -> IPTV 순서 -->
         <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-[#e5eaf2]/80 text-center">
           <div class="bg-white rounded-xl py-2.5 px-1 border border-[#e5eaf2]">
             <div class="text-[10.5px] font-extrabold text-[#728097]">NEW HS</div>
@@ -1282,7 +1197,6 @@ document.addEventListener('visibilitychange', () => {
         </div>
       `;
 
-      // 3) 정렬 버튼 활성 UI 갱신 (기본순 / 무선판매많은순 / 유선판매많은순)
       document.querySelectorAll('.sp-sort-btn').forEach(btn => {
         const isAct = btn.dataset.sort === state.spSortMode;
         btn.className = isAct
@@ -1290,12 +1204,10 @@ document.addEventListener('visibilitychange', () => {
           : 'sp-sort-btn flex-1 py-1.5 rounded-lg text-xs font-bold text-[#728097] cursor-pointer';
       });
 
-      // 4) 거래처 단위로 다중 모델 그룹핑
       const q = state.spSearchQuery.trim().toLowerCase();
       const storeGroupsMap = {};
 
       targetRecords.forEach(r => {
-        // IPTV는 상단 요약에만 별도 표시하고 거래처 모델표에서는 제외
         if (q !== '') {
           const match = r.store.toLowerCase().includes(q) ||
                         (r.pcode || '').toLowerCase().includes(q) ||
@@ -1322,7 +1234,6 @@ document.addEventListener('visibilitychange', () => {
           };
         }
 
-        const nh = getRecordNewHs(r);
         const us = getRecordUsed(r);
         const wr = getRecordWire(r);
         const st = r.stock ?? 0;
@@ -1351,8 +1262,6 @@ document.addEventListener('visibilitychange', () => {
       document.getElementById('spStoreGroupCount').textContent = `(${storeGroups.length}곳)`;
       document.getElementById('spLowStockCountBadge').textContent = `재고주의 ${lowStoreGroupsCount}곳`;
 
-
-      // 5) 거래처별 다중 모델 그룹핑 카드/표 렌더링
       const listEl = document.getElementById('spStoreGroupedList');
       if (storeGroups.length === 0) {
         listEl.innerHTML = `
@@ -1365,7 +1274,6 @@ document.addEventListener('visibilitychange', () => {
 
       listEl.innerHTML = storeGroups.map(g => {
         const cardBorder = g.hasLowStock ? 'border-[#cd5362]/45' : 'border-[#e5eaf2]';
-
         const visibleItems = g.items.filter(item => getRecordWireless(item) > 0 || (item.internet || 0) > 0);
         const modelRowsHtml = visibleItems.map(item => {
           const newCount = item.신규 || 0;
@@ -1469,9 +1377,6 @@ document.addEventListener('visibilitychange', () => {
       }).join('');
     }
 
-    /**
-     * 9. TAB 3: 대표모델 분석 렌더링 (색상 제외 순수 모델 기준)
-     */
     function renderModelAnalysisTab() {
       const records = state.records;
       const totalWireless = records.reduce((acc, r) => acc + getRecordWireless(r), 0);
@@ -1495,7 +1400,6 @@ document.addEventListener('visibilitychange', () => {
         modelsAgg[baseModel].sales += s;
         OPENING_TYPES.forEach(t => { modelsAgg[baseModel].types[t.key] += (r[t.key] || 0); });
 
-        // 마기팀은 전체 모델 판매 합계에는 포함하되 영업사원별 카드에는 표시하지 않음
         if (isMagiTeam(r.salesperson) || !TEAM_SALESPERSONS.includes(r.salesperson)) return;
         if (!modelsAgg[baseModel].spHoldings[r.salesperson]) {
           modelsAgg[baseModel].spHoldings[r.salesperson] = {
@@ -1508,11 +1412,10 @@ document.addEventListener('visibilitychange', () => {
         modelsAgg[baseModel].spHoldings[r.salesperson].sales += s;
       });
 
-      // 재고는 거래처/색상별 레코드에서 추정하지 않고, 재고 시트 G+N 기준 R 합계를 직접 표시
       const stockMap = records.modelStockBySp || new Map();
       Object.values(modelsAgg).forEach(m => {
         TEAM_SALESPERSONS.forEach(sp => {
-          const key = `${sp}__${m.model.replace(/\\s+/g, '')}`;
+          const key = `${sp}__${m.model.replace(/\s+/g, '')}`;
           const stock = stockMap.get(key) || 0;
           const existing = m.spHoldings[sp];
           if (existing || stock > 0) {
@@ -1538,7 +1441,6 @@ document.addEventListener('visibilitychange', () => {
 
         const isUsedSignupModel = m.model === '중고가입';
         const spChipsHtml = spList.map(sp => {
-          // 중고가입은 판매 건 자체가 중고 유형이므로 재고 수량을 표시하지 않음
           const stockLabel = isUsedSignupModel ? '-' : `${sp.stock.toLocaleString()}대`;
           const stockTone = isUsedSignupModel
             ? 'text-[#8792a3]'
@@ -1608,9 +1510,6 @@ document.addEventListener('visibilitychange', () => {
       }).join('');
     }
 
-    /**
-     * 10. 전체 리렌더링 및 탭 전환 함수
-     */
     function renderAll() {
       updateHeader();
       renderOverviewTab();
@@ -1654,9 +1553,6 @@ document.addEventListener('visibilitychange', () => {
       renderModelAnalysisTab();
     };
 
-    /**
-     * 11. RAW 데이터 파싱 및 CSV 변환
-     */
     function parseRawTextToRecords(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const parsed = [];
@@ -1692,12 +1588,6 @@ document.addEventListener('visibilitychange', () => {
       return parsed;
     }
 
-    /**
-     * 11-1. 3개 시트 원본 엑셀 파싱
-     * 실시간: A(도매/소매), I(실적인정), L(거래처), O(담당), AH(판매모델), AI(색상)
-     * 유선: A(담당), B(거래처), D(구분: 초고속/IPTV)
-     * 재고: G(영업담당), K(거래처), N(모델명), Q(색상), R(합계)
-     */
     function parseWorkbookToRecords(workbook) {
       const readRows = (sheetName) => {
         const sheet = workbook.Sheets[sheetName];
@@ -1712,21 +1602,18 @@ document.addEventListener('visibilitychange', () => {
       const pairKey = (sp, model) => `${clean(sp)}__${clean(model)}`;
       const recordsMap = new Map();
       const modelStocks = new Map();
-      const modelStockBySp = new Map(); // 대표모델 분석용: 담당자 G + 모델 N 기준 R 합계
+      const modelStockBySp = new Map();
       const validTypes = new Set(['신규', 'MNP', '기변', '중고신규', '중고MNP', '중고기변']);
       const usedTypes = new Set(['중고신규', '중고MNP', '중고기변']);
       const teamSet = new Set(TEAM_SALESPERSONS);
-      const isCountedSp = (sp) => teamSet.has(sp) || isMagiTeam(sp); // 마기팀은 전체 실적 합산용으로 포함
+      const isCountedSp = (sp) => teamSet.has(sp) || isMagiTeam(sp);
 
-      // 재고 시트: 영업담당(G) + 거래처(K) + 모델명(N) + 색상(Q) 기준으로 합계(R) 집계
-      //  - 열 번호는 0부터 시작 (G=6, K=10, N=13, Q=16, R=17)
       const STOCK_SP_COL = 6;
       const STOCK_STORE_COL = 10;
       const STOCK_MODEL_COL = 13;
       const STOCK_COLOR_COL = 16;
       const STOCK_QTY_COL = 17;
       const stockRows = readRows('재고');
-      // 공백 차이로 매칭이 깨지지 않도록 공백 제거 후 비교
       const norm = (v) => clean(v).replace(/\s+/g, '');
       const stockKey = (sp, store, model, color) => `${norm(sp)}__${norm(store)}__${norm(model)}__${norm(color)}`;
       for (let i = 1; i < stockRows.length; i++) {
@@ -1740,7 +1627,6 @@ document.addEventListener('visibilitychange', () => {
         const key = stockKey(sp, store, model, color);
         modelStocks.set(key, (modelStocks.get(key) || 0) + qty);
 
-        // 요청 기준: 재고 시트 G열 담당자 + N열 모델명으로 R열 전체 합계
         if (teamSet.has(sp)) {
           const spModelKey = pairKey(sp, norm(model));
           modelStockBySp.set(spModelKey, (modelStockBySp.get(spModelKey) || 0) + qty);
@@ -1774,25 +1660,21 @@ document.addEventListener('visibilitychange', () => {
         return recordsMap.get(key);
       };
 
-      // 실시간 시트: A열 도매만, I열 실적인정 유형을 집계
-      // 담당 O열, 거래처 L열, 모델 AH열, 색상 AI열
       const liveRows = readRows('실시간');
       for (let i = 1; i < liveRows.length; i++) {
         const row = liveRows[i] || [];
-        if (clean(row[0]) !== '도매') continue; // A
-        const type = clean(row[8]);             // I
-        if (type === '허수') continue;          // RAW 기준 허수는 제외
+        if (clean(row[0]) !== '도매') continue;
+        const type = clean(row[8]);
+        if (type === '허수') continue;
         if (!validTypes.has(type)) continue;
-        const store = clean(row[11]);           // L
-        const pcode = clean(row[13]);           // N: P코드
-        const sp = isMagiTeam(clean(row[14])) ? '마기팀' : clean(row[14]);   // O (마기팀 표기 통일)
-        const sourceModel = clean(row[33]);     // AH: 세부 모델명(기존 분석/재고 연결 유지)
-        const representativeModel = clean(row[18]); // S: 첫 페이지 대표모델 TOP 7 전용
-        const legacyModel = clean(row[15]);     // P: 중고가입/허수 판별에만 사용
-        const color = clean(row[34]);            // AI
+        const store = clean(row[11]);
+        const pcode = clean(row[13]);
+        const sp = isMagiTeam(clean(row[14])) ? '마기팀' : clean(row[14]);
+        const sourceModel = clean(row[33]);
+        const representativeModel = clean(row[18]);
+        const color = clean(row[34]);
         if (!isCountedSp(sp) || !store || store === '#N/A') continue;
 
-        // 중고신규 / 중고MNP / 중고기변은 모델 대신 항상 '중고가입'으로 표기 (유형은 아래 줄에 표시)
         const isUsedPlaceholder = usedTypes.has(type);
         const model = isUsedPlaceholder ? '중고가입' : (sourceModel || '모델미기재');
         const modelKey = isUsedPlaceholder ? '' : sourceModel;
@@ -1803,16 +1685,14 @@ document.addEventListener('visibilitychange', () => {
         record[type] += 1;
       }
 
-      // 유선 시트: 담당 A열, 거래처 B열, 구분 D열
-      // AU열은 거래처담당자 값이지만 본 요청의 기준 담당은 A열로 고정
       const wireRows = readRows('유선');
       for (let i = 1; i < wireRows.length; i++) {
         const row = wireRows[i] || [];
-        const sp = isMagiTeam(clean(row[0])) ? '마기팀' : clean(row[0]);   // A (마기팀 표기 통일)
-        const store = clean(row[1]); // B
-        const pcode = clean(row[9]); // J: P코드
-        const type = clean(row[3]);  // D
-        const dongpanFlag = clean(row[24]).toUpperCase(); // Y: 'Y'이면 동판, 그 외는 단품
+        const sp = isMagiTeam(clean(row[0])) ? '마기팀' : clean(row[0]);
+        const store = clean(row[1]);
+        const pcode = clean(row[9]);
+        const type = clean(row[3]);
+        const dongpanFlag = clean(row[24]).toUpperCase();
         if (!isCountedSp(sp) || !store || store === '#N/A') continue;
         if (type !== '초고속' && type !== 'IPTV') continue;
         const record = getRecord(sp, store, pcode, '유선', '', '');
@@ -1827,9 +1707,7 @@ document.addEventListener('visibilitychange', () => {
         }
       }
 
-      // 영업담당 + 거래처 + AH 모델명 + 색상 기준으로 각 판매 레코드에 재고 연결
       const records = [...recordsMap.values()];
-      // 배열 메타데이터로 담당자+모델별 전체 재고 합계를 렌더링 함수에 전달
       records.modelStockBySp = modelStockBySp;
       records.forEach(r => {
         r.stock = r.modelKey ? getStock(r.salesperson, r.store, r.modelKey, r.color) : 0;
@@ -1860,14 +1738,10 @@ document.addEventListener('visibilitychange', () => {
       }, 2800);
     }
 
-    /**
-     * 12. 이벤트 초기화 및 관리자 암호 인증 흐름
-     */
     async function loadPublishedWorkbook() {
       try {
-        // index.html과 같은 GitHub Pages 폴더에 게시된 엑셀을 읽습니다.
         const workbookUrl = new URL('./실시간raw.xlsx', window.location.href);
-        workbookUrl.searchParams.set('v', String(Date.now())); // 브라우저 캐시 방지
+        workbookUrl.searchParams.set('v', String(Date.now()));
         const response = await fetch(workbookUrl.toString(), { cache: 'no-store' });
         if (!response.ok) {
           throw new Error(`실시간raw.xlsx를 가져오지 못했습니다. (HTTP ${response.status})`);
@@ -1879,8 +1753,6 @@ document.addEventListener('visibilitychange', () => {
           throw new Error('엑셀에서 집계할 데이터가 없습니다. 시트명과 열 위치를 확인해주세요.');
         }
         state.records = parsed;
-        // 접속 시각이 아니라 '엑셀 파일이 서버에 마지막으로 올라간 시각'을 표시
-        // 1순위: 서버가 알려주는 파일 수정 시각(Last-Modified), 2순위: 엑셀 파일 안의 마지막 저장 시각
         const modifiedHeader = response.headers.get('last-modified');
         let uploadedAt = modifiedHeader ? new Date(modifiedHeader) : null;
         if (!uploadedAt || isNaN(uploadedAt.getTime())) {
@@ -2067,56 +1939,104 @@ document.addEventListener('visibilitychange', () => {
         showToast('광장대리점 초기 데이터로 복원되었습니다.');
       });
 
-      renderAll();
-      loadPublishedWorkbook();
+      let dashboardStarted = false;
+      window.__startDashboard = () => {
+        if (dashboardStarted) return;
+        dashboardStarted = true;
+        renderAll();
+        loadPublishedWorkbook();
+      };
     });
   </script>
 
   <script>
-  // 화면 흐름 테스트 전용: 동일한 GitHub Pages 주소를 쓰는 동일 브라우저의 localStorage를 이용합니다.
   (() => {
-    const KEY = 'gwangjang_device_requests_demo_v1';
-    const DEVICE_KEY = 'gwangjang_demo_device_id_v1';
+    const API_URL = "https://omurznudahkqjycniulb.supabase.co/functions/v1/device-api";
+    const DEVICE_TOKEN_KEY = "gwangjang_device_token_v1";
     const $ = (id) => document.getElementById(id);
-    const gate = $('deviceGate');
+    const gate = $("deviceGate");
     if (!gate) return;
-    let deviceId = localStorage.getItem(DEVICE_KEY);
-    if (!deviceId) {
-      deviceId = 'DEV-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
-      localStorage.setItem(DEVICE_KEY, deviceId);
-    }
-    const getRequests = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { return []; } };
-    const saveRequests = (items) => localStorage.setItem(KEY, JSON.stringify(items));
-    const current = () => getRequests().find(x => x.deviceId === deviceId);
+
     const show = (mode) => {
-      $('gateRegisterForm').hidden = mode !== 'form';
-      $('gateWaiting').hidden = mode !== 'waiting';
-      $('gateRejected').hidden = mode !== 'rejected';
-      gate.style.display = mode === 'approved' ? 'none' : 'flex';
+      $("gateRegisterForm").hidden = mode !== "form";
+      $("gateWaiting").hidden = mode !== "waiting";
+      $("gateRejected").hidden = mode !== "rejected";
+      gate.style.display = mode === "approved" ? "none" : "flex";
     };
-    const check = () => {
-      const req = current();
-      if (req && req.status === 'approved') { show('approved'); return true; }
-      if (req && req.status === 'pending') { $('gateStatusText').textContent = `${req.employeeName}님의 기기 등록 요청이 승인 대기 중입니다.`; show('waiting'); return false; }
-      if (req && (req.status === 'rejected' || req.status === 'blocked')) { show('rejected'); return false; }
-      show('form'); return false;
-    };
-    $('gateRequestBtn').addEventListener('click', () => {
-      const employeeName = $('gateEmployeeName').value.trim();
-      if (!employeeName) { alert('직원명을 입력해주세요.'); $('gateEmployeeName').focus(); return; }
-      const items = getRequests().filter(x => x.deviceId !== deviceId);
-      items.push({ deviceId, employeeName, alias: $('gateDeviceAlias').value.trim() || `${employeeName} 기기`, status:'pending', requestedAt:new Date().toISOString() });
-      saveRequests(items); check();
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return res.json().catch(() => ({}));
+    }
+
+    async function check() {
+      const token = localStorage.getItem(DEVICE_TOKEN_KEY);
+      if (!token) {
+        show("form");
+        return false;
+      }
+
+      const res = await callApi({ action: "device_check", deviceToken: token });
+      if (res.ok && res.status === "approved") {
+        show("approved");
+        if (typeof window.__startDashboard === "function") window.__startDashboard();
+        return true;
+      }
+      if (res.status === "unknown") {
+        localStorage.removeItem(DEVICE_TOKEN_KEY);
+        show("form");
+        return false;
+      }
+      if (res.status === "rejected" || res.status === "blocked") {
+        show("rejected");
+        return false;
+      }
+      const nameText = res.salespersonName ? `${res.salespersonName}님의 ` : "";
+      $("gateStatusText").textContent = res.message || `${nameText}기기 등록 요청이 관리자 승인 대기 중입니다.`;
+      show("waiting");
+      return false;
+    }
+
+    $("gateRequestBtn").addEventListener("click", async () => {
+      const salespersonName = $("gateEmployeeName").value.trim();
+      const deviceName = $("gateDeviceAlias").value.trim() || `${salespersonName} 기기`;
+      if (!salespersonName) {
+        alert("직원명을 입력해주세요.");
+        $("gateEmployeeName").focus();
+        return;
+      }
+      const res = await callApi({ action: "device_register", salespersonName, deviceName });
+      if (res.ok && res.deviceToken) {
+        localStorage.setItem(DEVICE_TOKEN_KEY, res.deviceToken);
+        await check();
+      } else {
+        alert(res.message || "등록 요청에 실패했습니다.");
+      }
     });
-    $('gateRefreshBtn').addEventListener('click', check);
-    $('gateRetryBtn').addEventListener('click', () => { saveRequests(getRequests().filter(x => x.deviceId !== deviceId)); show('form'); });
-    window.addEventListener('storage', (e) => { if (e.key === KEY) check(); });
+
+    $("gateRefreshBtn").addEventListener("click", check);
+    $("gateRetryBtn").addEventListener("click", () => {
+      localStorage.removeItem(DEVICE_TOKEN_KEY);
+      show("form");
+    });
+
     check();
-    // 관리자 페이지에서 승인한 뒤 이 페이지로 돌아오면 승인 상태를 다시 확인합니다.
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) check();
+    });
   })();
   </script>
 
 </body>
 </html>
-```[cite: 10]
+```[cite: 7, 9]
+
+### 바로 다음 할 일
+1. 위 `index.html` 코드와 앞서 드린 `admin.html` 코드를 각각 GitHub 저장소에 저장하고 푸시(배포)합니다[cite: 7, 8, 9].
+2. 영업사원 휴대폰(또는 새 창/시크릿 모드)에서 `index.html` 주소로 접속해 직원명을 입력하고 **기기 등록 승인 요청**을 누릅니다[cite: 9].
+3. 관리자 PC나 휴대폰에서 `admin.html` 주소로 접속해 로그인 → 대기 목록에서 **[승인]**을 누릅니다[cite: 7, 8].
+4. 영업사원 휴대폰에서 **[승인 상태 확인]** 또는 새로고침을 누르면 잠금이 풀리며 대시보드가 표시됩니다[cite: 9].
