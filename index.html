@@ -4,10 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>광장대리점 실시간 실적</title>
-  <!-- Pretendard 폰트 및 Tailwind CSS CDN -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f4f6fa;
@@ -42,7 +40,6 @@
       -webkit-font-smoothing: antialiased;
       line-height: 1.45;
       overflow-x: hidden;
-      /* 보안: 무단 드래그 선택 방지 (입력창 제외) */
       user-select: none;
       -webkit-user-select: none;
     }
@@ -52,7 +49,8 @@
       -webkit-user-select: text;
     }
 
-    /* 모바일 앱 중앙 뷰포트 래퍼 (최대 540px) */
+    .hidden { display: none !important; }
+
     .app-shell {
       max-width: 540px;
       min-height: 100dvh;
@@ -63,15 +61,111 @@
       padding-bottom: calc(86px + env(safe-area-inset-bottom));
     }
 
-    /* 공통 카드 */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      height: 32px;
+      border-radius: 12px;
+      background: var(--purple);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f4f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meta-right {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main-wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 18px;
       box-shadow: 0 2px 10px rgba(22, 34, 55, 0.03);
+      padding: 16px;
+    }
+    .card-compact { padding: 14px; }
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 55%, #f6f4ff 100%);
+      border-color: #ddd6fe;
+    }
+    .dark-banner {
+      background: linear-gradient(90deg, #162237 0%, #263654 100%);
+      color: #fff;
+      border: 0;
     }
 
-    /* 배지 스타일 */
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -83,14 +177,102 @@
       line-height: 1.25;
       white-space: nowrap;
     }
+    .badge-sm { font-size: 10.5px; padding: 2px 7px; }
     .badge-purple { background: var(--purple-soft); color: var(--purple); }
     .badge-teal { background: var(--teal-soft); color: var(--teal); }
     .badge-orange { background: var(--orange-soft); color: var(--orange); }
     .badge-red { background: var(--red-soft); color: var(--red); }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
     .badge-slate { background: var(--slate-soft); color: #475569; }
+    .badge-tv { background: #fff3e7; color: #b96a1b; }
 
-    /* 순위 배지 */
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--teal);
+      display: inline-block;
+    }
+
+    .kpi-big { font-size: 34px; line-height: 1; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .kpi-med { font-size: 26px; line-height: 1; font-weight: 800; color: var(--ink); }
+    .kpi-unit { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 3px; }
+    .pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    .dual-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #edf1f7;
+      overflow: hidden;
+      display: flex;
+      margin-top: 12px;
+    }
+    .stack-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #edf1f7;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0;
+    }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: #edf1f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .type-chip-grid {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, auto);
+      grid-auto-flow: column;
+    }
+    @media (min-width: 640px) {
+      .type-chip-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, auto);
+        grid-auto-flow: row;
+      }
+    }
+    .type-mini-chip {
+      background: #f8fafd;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rank-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafd;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .rank-item:active { transform: scale(0.99); }
     .rank-badge {
       width: 24px;
       height: 24px;
@@ -107,27 +289,11 @@
     .rank-3 { background: var(--orange); color: #fff; }
     .rank-etc { background: #edf1f7; color: var(--muted); }
 
-    /* 가로 진행 바 */
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: #edf1f7;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* 영업사원 7명 + 전체 = 총 8개 버튼 -> 4명씩 2줄 고정 그리드 */
     .picker-grid-4x2 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
     }
-
     .picker-chip {
       width: 100%;
       padding: 8px 4px;
@@ -138,7 +304,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -146,25 +311,10 @@
       gap: 2px;
       min-height: 48px;
     }
-    .type-chip-grid {
-      display: grid;
-      gap: 8px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(3, auto);
-      grid-auto-flow: column;
-    }
-    @media (min-width: 640px) {
-      .type-chip-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-template-rows: repeat(2, auto);
-        grid-auto-flow: row;
-      }
-    }
     .picker-chip.active {
       background: var(--purple);
       border-color: var(--purple);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(101, 84, 192, 0.25);
     }
     .picker-chip.active .chip-count {
       background: rgba(255, 255, 255, 0.22);
@@ -180,7 +330,6 @@
       line-height: 1.3;
     }
 
-    /* 선택 사원 요약 카드 (.agencycard) */
     .agencycard {
       background: linear-gradient(135deg, #ffffff 0%, #faf9ff 100%);
       border: 1.5px solid rgba(101, 84, 192, 0.24);
@@ -188,8 +337,72 @@
       padding: 16px;
       box-shadow: 0 4px 14px rgba(101, 84, 192, 0.06);
     }
+    .summary-subbox {
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 4px;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
 
-    /* 거래처 내 다중 모델 미니 테이블 */
+    .search-box { position: relative; width: 100%; }
+    .search-input {
+      width: 100%;
+      background: #f8fafd;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px 8px 32px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--purple); }
+    .search-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .sort-bar {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+    .sp-sort-btn {
+      flex: 1;
+      padding: 6px 4px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+    .sp-sort-btn.active {
+      background: #fff;
+      color: var(--purple);
+      font-weight: 800;
+      box-shadow: 0 1px 3px rgba(22, 34, 55, 0.08);
+    }
+
+    .store-card { padding: 0; overflow: hidden; }
+    .store-head {
+      padding: 10px 12px;
+      background: #f8fafd;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .store-model-table {
       width: 100%;
       table-layout: fixed;
@@ -197,9 +410,7 @@
       font-size: 11.5px;
     }
     .store-model-table th:not(:first-child),
-    .store-model-table td:not(:first-child) {
-      text-align: center;
-    }
+    .store-model-table td:not(:first-child) { text-align: center; }
     .store-model-table td:last-child .badge {
       min-width: 50px;
       justify-content: center;
@@ -215,28 +426,17 @@
       background: #f8fafd;
       border-bottom: 1px solid var(--line);
     }
-    .store-model-table th:first-child {
-      padding-left: 10px;
-    }
-    .store-model-table th:last-child {
-      padding-right: 10px;
-    }
+    .store-model-table th:first-child { padding-left: 10px; }
+    .store-model-table th:last-child { padding-right: 10px; }
     .store-model-table td {
       padding: 8px 3px;
       border-bottom: 1px solid #f1f4f9;
       vertical-align: middle;
     }
-    .store-model-table td:first-child {
-      padding-left: 10px;
-    }
-    .store-model-table td:last-child {
-      padding-right: 10px;
-    }
-    .store-model-table tr:last-child td {
-      border-bottom: none;
-    }
+    .store-model-table td:first-child { padding-left: 10px; }
+    .store-model-table td:last-child { padding-right: 10px; text-align: right; }
+    .store-model-table tr:last-child td { border-bottom: none; }
 
-    /* 하단 고정 엄지 내비게이션 바 */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -245,7 +445,7 @@
       width: 100%;
       max-width: 540px;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
       border-top: 1px solid var(--line);
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       display: grid;
@@ -254,7 +454,6 @@
       z-index: 40;
       box-shadow: 0 -4px 16px rgba(22, 34, 55, 0.05);
     }
-
     .nav-item {
       display: flex;
       flex-direction: column;
@@ -269,31 +468,20 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
     }
-    .nav-item.active {
-      background: var(--purple-soft);
-      color: var(--purple);
-    }
-    .nav-item svg {
-      width: 21px;
-      height: 21px;
-    }
+    .nav-item.active { background: var(--purple-soft); color: var(--purple); }
+    .nav-item svg { width: 21px; height: 21px; }
 
-    /* 바텀시트 / 모달 백드롭 */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(22, 34, 55, 0.58);
-      backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 60;
     }
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
     .sheet-panel {
       width: 100%;
       max-width: 540px;
@@ -303,25 +491,79 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       padding-bottom: env(safe-area-inset-bottom);
     }
     @media (min-width: 640px) {
-      .sheet-backdrop {
-        align-items: center;
-        padding: 16px;
-      }
-      .sheet-panel {
-        border-radius: 22px;
-        max-height: 88dvh;
-      }
+      .sheet-backdrop { align-items: center; padding: 16px; }
+      .sheet-panel { border-radius: 22px; max-height: 88dvh; }
     }
-    @keyframes sheetUp {
-      from { transform: translateY(100%); opacity: 0.7; }
-      to { transform: translateY(0); opacity: 1; }
+    .modal-narrow { max-width: 400px; }
+    .sheet-handle-wrap { display: flex; justify-content: center; padding: 10px 0 4px; }
+    @media (min-width: 640px) { .sheet-handle-wrap { display: none; } }
+    .sheet-handle { width: 40px; height: 6px; border-radius: 999px; background: #cbd5e1; }
+    .sheet-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .close-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--slate-soft);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sheet-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .sheet-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--line);
+      background: #f8fafd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .field-input {
+      width: 100%;
+      background: #f8fafd;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--purple); }
+    .btn-ghost {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--purple);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    /* 모바일 토스트 알림 */
     #toastBox {
       position: fixed;
       top: 76px;
@@ -346,14 +588,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      animation: fadeDown 0.22s ease forwards;
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 기기 등록 승인 게이트 */
     #deviceGate {
       position: fixed;
       inset: 0;
@@ -363,7 +599,7 @@
       justify-content: center;
       padding: 20px;
       background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
     }
     #deviceGate .gate-card {
       width: min(100%, 420px);
@@ -450,148 +686,127 @@
   </section>
 
   <div class="app-shell">
-    <!-- 상단 고정(Sticky) 컴팩트 모바일 헤더 -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e5eaf2] px-4 py-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="inline-flex items-center justify-center px-2.5 h-8 rounded-xl bg-[#6554c0] text-white font-extrabold text-[13px] tracking-tight flex-shrink-0 shadow-sm">
-            광장
-          </span>
-          <div class="min-w-0">
-            <h1 class="text-[16px] font-extrabold tracking-tight text-[#162237] truncate">
-              광장대리점 실시간 실적
-            </h1>
-            <p class="text-[11px] text-[#728097] truncate">
-              최근 RAW 반영 시각 기준 집계
-            </p>
+    <header class="top-header">
+      <div class="header-row">
+        <div class="header-left">
+          <span class="brand-mark">광장</span>
+          <div style="min-width:0;">
+            <h1 class="header-title">광장대리점 실시간 실적</h1>
+            <p class="header-sub">최근 RAW 반영 시각 기준 집계</p>
           </div>
         </div>
-
-        <div class="flex items-center gap-1.5 flex-shrink-0" style="display:none !important;">
-          <button id="openAdminModalBtn" type="button" title="관리자 전용 RAW 데이터 반영" class="inline-flex items-center gap-1.5 bg-[#162237] active:scale-95 text-white font-bold text-[12px] px-3 py-2 rounded-xl transition cursor-pointer shadow-sm">
-            <svg class="w-3.5 h-3.5 text-[#a78bfa]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-            </svg>
-            <span>RAW 반영</span>
-          </button>
+        <div style="display:none !important;">
+          <button id="openAdminModalBtn" type="button">RAW 반영</button>
         </div>
       </div>
 
-      <div class="mt-2 pt-2 border-t border-[#f1f4f9] flex items-center justify-between gap-2">
-        <span class="badge badge-teal text-[11.5px]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#078b83] animate-pulse"></span>
+      <div class="header-meta">
+        <span class="badge badge-teal">
+          <span class="pulse-dot"></span>
           <span id="lastRawTimestampText">엑셀 불러오는 중...</span>
         </span>
-        <span id="totalStoreSummaryMini" class="text-[11px] font-bold text-[#728097] truncate">
+        <span id="totalStoreSummaryMini" class="meta-right">
           거래처 0곳 · 영업사원 7명
         </span>
       </div>
     </header>
 
-    <!-- 메인 콘텐츠 영역 (3개 탭 전환) -->
-    <main class="px-3.5 pt-3.5 space-y-4">
-
-      <!-- TAB 1: 실시간 현황 -->
-      <section id="tab-overview" class="tab-panel space-y-3.5">
-        <div class="card p-3.5 bg-gradient-to-br from-white via-white to-[#f6f4ff] border-[#ddd6fe]">
-          <div class="flex items-start justify-between gap-1.5">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1 whitespace-nowrap">
-                <span class="text-[11.5px] font-extrabold text-[#6554c0] tracking-tight whitespace-nowrap">📱 무선 전체실적 (누적)</span>
-                <span id="heroNewVsUsedRatioBadge" class="badge badge-purple text-[10px] px-1.5 py-0.5 whitespace-nowrap">NEW 0% · 중고 0%</span>
+    <main class="main-wrap">
+      <section id="tab-overview" class="tab-panel">
+        <div class="card card-compact hero-card">
+          <div class="row-start">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                <span style="font-size:11.5px;font-weight:800;color:var(--purple);">📱 무선 전체실적 (누적)</span>
+                <span id="heroNewVsUsedRatioBadge" class="badge badge-purple badge-sm">NEW 0% · 중고 0%</span>
               </div>
-              <div class="mt-1.5 flex items-baseline gap-1">
-                <span id="kpiTotalWireless" class="text-[34px] leading-none font-extrabold tracking-tight text-[#162237]">0</span>
-                <span class="text-sm font-bold text-[#728097]">건</span>
+              <div style="margin-top:6px;display:flex;align-items:baseline;">
+                <span id="kpiTotalWireless" class="kpi-big">0</span>
+                <span class="kpi-unit">건</span>
               </div>
             </div>
-            <div class="text-right space-y-1 flex-shrink-0">
-              <div class="inline-flex items-center gap-1 bg-white border border-[#e5eaf2] rounded-xl px-2 py-1 whitespace-nowrap">
-                <span class="text-[10.5px] font-bold text-[#728097] whitespace-nowrap">NEW H/S</span>
-                <span id="kpiHeroNewHs" class="text-[11.5px] font-extrabold text-[#6554c0] whitespace-nowrap">0건</span>
+            <div style="text-align:right;display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+              <div class="pill-stat">
+                <span style="font-weight:700;color:var(--muted);">NEW H/S</span>
+                <span id="kpiHeroNewHs" style="font-weight:800;color:var(--purple);">0건</span>
               </div>
-              <div class="block">
-                <div class="inline-flex items-center gap-1 bg-white border border-[#e5eaf2] rounded-xl px-2 py-1 whitespace-nowrap">
-                  <span class="text-[10.5px] font-bold text-[#728097] whitespace-nowrap">중고</span>
-                  <span id="kpiHeroUsed" class="text-[11.5px] font-extrabold text-[#d77922] whitespace-nowrap">0건</span>
-                </div>
+              <div class="pill-stat">
+                <span style="font-weight:700;color:var(--muted);">중고</span>
+                <span id="kpiHeroUsed" style="font-weight:800;color:var(--orange);">0건</span>
               </div>
             </div>
           </div>
 
-          <div class="mt-3">
-            <div class="w-full h-2.5 rounded-full bg-[#edf1f7] overflow-hidden flex">
-              <div id="heroNewBar" class="h-full bg-[#6554c0] transition-all duration-300" style="width: 0%;"></div>
-              <div id="heroUsedBar" class="h-full bg-[#d77922] transition-all duration-300" style="width: 0%;"></div>
+          <div class="dual-bar">
+            <div id="heroNewBar" style="height:100%;background:var(--purple);width:0%;"></div>
+            <div id="heroUsedBar" style="height:100%;background:var(--orange);width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-compact" style="display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
+            <div class="row-start">
+              <span style="font-size:12.5px;font-weight:800;color:var(--teal);white-space:nowrap;">🌐 인터넷</span>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0;">
+                <span class="badge badge-teal badge-sm">초고속동판 <b id="kpiInternetDongpan">0건</b></span>
+                <span class="badge badge-teal badge-sm">초고속단품 <b id="kpiInternetSingle">0건</b></span>
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;align-items:baseline;">
+              <span id="kpiTotalInternet" class="kpi-med">0</span>
+              <span class="kpi-unit">건</span>
+            </div>
+          </div>
+
+          <div class="card card-compact" style="display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
+            <div class="row-start">
+              <span style="font-size:12.5px;font-weight:800;color:var(--orange);white-space:nowrap;">📺 IPTV</span>
+              <span class="badge badge-tv badge-sm">IPTV 동판 <b id="kpiTvDongpan">0건</b></span>
+            </div>
+            <div style="margin-top:8px;display:flex;align-items:baseline;">
+              <span id="kpiTotalTv" class="kpi-med">0</span>
+              <span class="kpi-unit">건</span>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="card p-3.5 min-w-0 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 whitespace-nowrap text-[12.5px] font-extrabold text-[#078b83]">🌐 인터넷</span>
-              <div class="flex min-w-0 flex-col items-end gap-1">
-                <span class="badge badge-teal text-[10.5px] whitespace-nowrap">초고속동판 <b id="kpiInternetDongpan">0건</b></span>
-                <span class="badge badge-teal text-[10.5px] whitespace-nowrap">초고속단품 <b id="kpiInternetSingle">0건</b></span>
-              </div>
-            </div>
-            <div class="mt-2 flex items-baseline gap-1">
-              <span id="kpiTotalInternet" class="text-[26px] leading-none font-extrabold text-[#162237]">0</span>
-              <span class="text-xs font-bold text-[#728097]">건</span>
-            </div>
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <h2 style="font-size:14.5px;font-weight:800;margin:0;">6대 개통유형 분포</h2>
+            <span id="newVsUsedSummary" class="badge badge-slate badge-sm">NEW H/S 0건 · 중고 0건</span>
           </div>
-
-          <div class="card p-3.5 min-w-0 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 whitespace-nowrap text-[12.5px] font-extrabold text-[#d77922]">📺 IPTV</span>
-              <span class="badge text-[10.5px] whitespace-nowrap" style="background:#fff3e7;color:#b96a1b;">IPTV 동판 <b id="kpiTvDongpan">0건</b></span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-1">
-              <span id="kpiTotalTv" class="text-[26px] leading-none font-extrabold text-[#162237]">0</span>
-              <span class="text-xs font-bold text-[#728097]">건</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-[14.5px] font-extrabold text-[#162237]">6대 개통유형 분포</h2>
-            <span id="newVsUsedSummary" class="badge badge-slate text-[11px]">NEW H/S 0건 · 중고 0건</span>
-          </div>
-          <div id="typeStackBar" class="w-full h-3 rounded-full bg-[#edf1f7] overflow-hidden flex my-2.5"></div>
+          <div id="typeStackBar" class="stack-bar"></div>
           <div id="typeMiniChipGrid" class="type-chip-grid"></div>
         </div>
 
-        <div class="card p-4">
-          <div class="flex items-center justify-between mb-3">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
             <div>
-              <h2 class="text-[14.5px] font-extrabold text-[#162237]">👥 영업사원별 판매순위</h2>
-              <p class="text-[11px] text-[#728097]">사원 터치 시 사원별 비교 화면으로 바로 이동</p>
+              <h2 style="font-size:14.5px;font-weight:800;margin:0;">👥 영업사원별 판매순위</h2>
+              <p style="font-size:11px;color:var(--muted);margin:2px 0 0;">사원 터치 시 사원별 비교 화면으로 바로 이동</p>
             </div>
-            <span class="badge badge-teal text-[11px]">터치 상세 ↗</span>
+            <span class="badge badge-teal badge-sm">터치 상세 ↗</span>
           </div>
-          <div id="overviewSpRankList" class="space-y-2.5"></div>
+          <div id="overviewSpRankList" class="stack-sm"></div>
         </div>
 
-        <div class="card p-4">
-          <div class="flex items-center justify-between mb-3">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
             <div>
-              <h2 class="text-[14.5px] font-extrabold text-[#162237]">📱 대표모델 판매순위 TOP 7</h2>
-              <p class="text-[11px] text-[#728097]">실시간 시트 S열 대표모델 기준 상위 7개</p>
+              <h2 style="font-size:14.5px;font-weight:800;margin:0;">📱 대표모델 판매순위 TOP 7</h2>
+              <p style="font-size:11px;color:var(--muted);margin:2px 0 0;">실시간 시트 S열 대표모델 기준 상위 7개</p>
             </div>
-            <span class="badge badge-purple text-[11px]">TOP 7</span>
+            <span class="badge badge-purple badge-sm">TOP 7</span>
           </div>
-          <div id="overviewModelRankList" class="space-y-2.5"></div>
+          <div id="overviewModelRankList" class="stack-sm"></div>
         </div>
       </section>
 
-      <!-- TAB 2: 사원별 비교 -->
-      <section id="tab-salesperson" class="tab-panel hidden space-y-3.5">
-        <div class="bg-white border border-[#e5eaf2] rounded-2xl p-3.5">
-          <div class="flex items-center justify-between mb-2.5 px-0.5">
-            <span class="text-xs font-extrabold text-[#162237]">영업사원 선택</span>
-            <button id="resetSpFilterBtn" type="button" class="text-[11px] font-bold text-[#6554c0] px-2.5 py-1 cursor-pointer">
+      <section id="tab-salesperson" class="tab-panel hidden">
+        <div class="card card-compact">
+          <div class="row-between" style="margin-bottom:10px;">
+            <span style="font-size:12px;font-weight:800;">영업사원 선택</span>
+            <button id="resetSpFilterBtn" type="button" style="border:0;background:transparent;font-size:11px;font-weight:700;color:var(--purple);cursor:pointer;">
               ↻ 전체보기
             </button>
           </div>
@@ -600,59 +815,47 @@
 
         <div id="selectedSpSummaryCard" class="agencycard"></div>
 
-        <div class="card p-3 space-y-2.5">
-          <div class="relative w-full">
-            <input id="spStoreSearchInput" type="text" placeholder="거래처명 또는 모델명(색상/용량) 검색..." class="w-full bg-[#f8fafd] border border-[#e5eaf2] rounded-xl pl-8 pr-3 py-2 text-[13px] font-medium text-[#162237] focus:outline-none focus:border-[#6554c0]" />
-            <svg class="w-4 h-4 text-[#728097] absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="card card-compact">
+          <div class="search-box">
+            <input id="spStoreSearchInput" type="text" class="search-input" placeholder="거래처명 또는 모델명(색상/용량) 검색..." />
+            <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
             </svg>
           </div>
-
-          <div class="inline-flex bg-[#f4f6fa] p-1 rounded-xl border border-[#e5eaf2] w-full">
-            <button type="button" data-sort="default" class="sp-sort-btn flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#6554c0] shadow-xs cursor-pointer">
-              기본순
-            </button>
-            <button type="button" data-sort="highWireless" class="sp-sort-btn flex-1 py-1.5 rounded-lg text-xs font-bold text-[#728097] cursor-pointer">
-              무선판매많은순
-            </button>
-            <button type="button" data-sort="highWire" class="sp-sort-btn flex-1 py-1.5 rounded-lg text-xs font-bold text-[#728097] cursor-pointer">
-              유선판매많은순
-            </button>
+          <div class="sort-bar">
+            <button type="button" data-sort="default" class="sp-sort-btn active">기본순</button>
+            <button type="button" data-sort="highWireless" class="sp-sort-btn">무선판매많은순</button>
+            <button type="button" data-sort="highWire" class="sp-sort-btn">유선판매많은순</button>
           </div>
         </div>
 
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="text-[13.5px] font-extrabold text-[#162237]">
-              거래처별 모델 판매 및 재고현황 <span id="spStoreGroupCount" class="text-[#6554c0]">(0곳)</span>
+        <div class="stack-sm">
+          <div class="row-between" style="padding:0 4px;">
+            <h3 style="font-size:13.5px;font-weight:800;margin:0;">
+              거래처별 모델 판매 및 재고현황 <span id="spStoreGroupCount" style="color:var(--purple);">(0곳)</span>
             </h3>
-            <span id="spLowStockCountBadge" class="badge badge-red text-[11px]">재고주의 0곳</span>
+            <span id="spLowStockCountBadge" class="badge badge-red badge-sm">재고주의 0곳</span>
           </div>
-          <div id="spStoreGroupedList" class="space-y-3"></div>
+          <div id="spStoreGroupedList" class="stack-sm"></div>
         </div>
       </section>
 
-      <!-- TAB 3: 대표모델 분석 -->
-      <section id="tab-model" class="tab-panel hidden space-y-3.5">
-        <div class="card p-4 bg-gradient-to-r from-[#162237] to-[#263654] text-white border-0">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-extrabold mt-0.5">대표모델별 판매 · 재고 심층분석</h2>
-            </div>
-            <span id="modelTotalKindsBadge" class="bg-white/15 text-white text-xs font-extrabold px-2.5 py-1 rounded-full">
+      <section id="tab-model" class="tab-panel hidden">
+        <div class="card dark-banner">
+          <div class="row-between">
+            <h2 style="font-size:16px;font-weight:800;margin:0;">대표모델별 판매 · 재고 심층분석</h2>
+            <span id="modelTotalKindsBadge" class="badge badge-sm" style="background:rgba(255,255,255,0.16);color:#fff;">
               총 0종 운영
             </span>
           </div>
-          <p class="text-[11.5px] text-slate-300 mt-1.5">
+          <p style="font-size:11.5px;color:#cbd5e1;margin:6px 0 0;">
             색상을 제외한 순수 모델명 기준으로 합산되며, 카드를 터치하면 사원별 잔여재고가 펼쳐집니다.
           </p>
         </div>
-
-        <div id="modelAccordionList" class="space-y-3"></div>
+        <div id="modelAccordionList" class="stack-sm"></div>
       </section>
     </main>
 
-    <!-- 하단 고정(Fixed Bottom) 앱 내비게이션 바 -->
     <nav class="bottom-nav" role="tablist" aria-label="하단 메인 메뉴">
       <button type="button" class="nav-item active" data-tab="tab-overview" role="tab" aria-selected="true">
         <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
@@ -677,113 +880,47 @@
     </nav>
   </div>
 
-  <!-- 1단계: 관리자 비밀번호 인증 모달 -->
   <div id="adminAuthModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="sheet-panel max-w-[400px]">
-      <div class="w-full flex justify-center pt-2.5 pb-1 sm:hidden">
-        <span class="w-10 h-1.5 rounded-full bg-[#cbd5e1]"></span>
+    <div class="sheet-panel modal-narrow">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-head">
+        <h3 id="authModalTitle" style="font-size:15px;font-weight:800;margin:0;">관리자 전용 인증</h3>
+        <button id="closeAuthModalBtn" type="button" class="close-circle-btn">✕</button>
       </div>
-      <div class="px-5 py-4 border-b border-[#e5eaf2] flex items-center justify-between bg-[#f8fafd]">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-[#162237] text-[#a78bfa] flex items-center justify-center font-extrabold text-xs">🔒</span>
-          <h3 id="authModalTitle" class="text-[15px] font-extrabold text-[#162237]">관리자 전용 인증</h3>
-        </div>
-        <button id="closeAuthModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#eef2f7] text-[#728097] flex items-center justify-center font-bold text-sm cursor-pointer">
-          ✕
-        </button>
+      <div class="sheet-body stack-sm">
+        <p style="font-size:12px;color:var(--muted);margin:0;">관리자 암호 인증 후 이용 가능합니다.</p>
+        <input id="adminPasswordInput" type="password" class="field-input" placeholder="관리자 비밀번호 입력" autocomplete="off" />
+        <p id="authErrorMsg" class="hidden" style="font-size:12px;font-weight:700;color:var(--red);margin:0;">⚠️ 비밀번호가 일치하지 않습니다.</p>
       </div>
-      <div class="p-5 space-y-3.5">
-        <p class="text-xs text-[#728097] leading-relaxed">
-          광장대리점 실적 RAW 데이터 업로드 및 수정은 <strong class="text-[#162237]">관리자 암호 인증</strong> 후 이용 가능합니다.
-        </p>
-        <div>
-          <label for="adminPasswordInput" class="block text-xs font-extrabold text-[#162237] mb-1.5">관리자 비밀번호</label>
-          <input id="adminPasswordInput" type="password" placeholder="관리자 비밀번호를 입력하세요" autocomplete="off" class="w-full bg-[#f8fafd] border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#162237] focus:outline-none focus:border-[#6554c0]" />
-          <p id="authErrorMsg" class="hidden text-xs font-bold text-[#cd5362] mt-1.5">⚠️ 비밀번호가 일치하지 않습니다.</p>
-        </div>
-        <div class="pt-1 flex items-center justify-end gap-2">
-          <button id="cancelAuthBtn" type="button" class="px-4 py-2.5 rounded-xl border border-[#e5eaf2] bg-white text-xs font-bold text-[#728097] cursor-pointer">
-            취소
-          </button>
-          <button id="verifyAdminBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#6554c0] text-white text-xs font-extrabold shadow-sm cursor-pointer">
-            인증 및 RAW 입력 열기
-          </button>
-        </div>
+      <div class="sheet-foot" style="justify-content:flex-end;">
+        <button id="cancelAuthBtn" type="button" class="btn-ghost">취소</button>
+        <button id="verifyAdminBtn" type="button" class="btn-primary">인증</button>
       </div>
     </div>
   </div>
 
-  <!-- 2단계: 관리자 RAW 데이터 입력 바텀시트 모달 -->
   <div id="adminModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminSheetTitle">
     <div class="sheet-panel">
-      <div class="w-full flex justify-center pt-2.5 pb-1 sm:hidden">
-        <span class="w-10 h-1.5 rounded-full bg-[#cbd5e1]"></span>
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-head">
+        <h3 id="adminSheetTitle" style="font-size:15px;font-weight:800;margin:0;">실적 RAW 데이터 반영</h3>
+        <button id="closeAdminModalBtn" type="button" class="close-circle-btn">✕</button>
       </div>
-
-      <div class="px-5 py-3.5 border-b border-[#e5eaf2] flex items-center justify-between bg-[#f8fafd]">
-        <div class="flex items-center gap-2">
-          <span class="px-2 h-7 rounded-lg bg-[#6554c0] text-white flex items-center justify-center font-extrabold text-xs">광장 RAW</span>
-          <div>
-            <h3 id="adminSheetTitle" class="text-[15px] font-extrabold text-[#162237]">실적 RAW 데이터 업로드 · 반영</h3>
-            <p class="text-[11px] text-[#728097]">반영 즉시 현재 시각이 기준 반영 시각으로 갱신됩니다</p>
-          </div>
-        </div>
-        <button id="closeAdminModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#eef2f7] text-[#728097] flex items-center justify-center font-bold text-sm cursor-pointer">
-          ✕
-        </button>
+      <div class="sheet-body stack-sm">
+        <input id="adminExcelFile" type="file" accept=".xlsx,.xls" class="field-input" />
+        <input id="adminCsvFile" type="file" accept=".csv,.txt,.tsv" class="field-input" />
+        <textarea id="rawTextarea" rows="5" class="field-input" style="font-family:monospace;"></textarea>
       </div>
-
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1">
-        <div class="bg-[#f4f6fa] p-3 rounded-2xl border border-[#e5eaf2] space-y-2">
-          <label for="adminCsvFile" class="block text-[11.5px] font-extrabold text-[#162237]">CSV / 엑셀 텍스트 파일 불러오기</label>
-          <input id="adminCsvFile" type="file" accept=".csv,.txt,.tsv" class="w-full text-[11px] text-[#728097] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#6554c0] file:text-white bg-white border border-[#e5eaf2] rounded-xl p-1" />
-        </div>
-
-        <div class="flex items-center justify-between gap-2">
-          <button id="downloadSampleCsvBtn" type="button" class="flex-1 py-2 px-3 rounded-xl border border-[#cbd5e1] bg-white text-[11.5px] font-bold text-[#162237] cursor-pointer">
-            📥 광장대리점 샘플 CSV 다운
-          </button>
-          <button id="fillSampleRawBtn" type="button" class="flex-1 py-2 px-3 rounded-xl border border-[#078b83]/30 bg-[#078b83]/10 text-[11.5px] font-bold text-[#078b83] cursor-pointer">
-            ⚡ 추가실적 테스트 채우기
-          </button>
-        </div>
-
-        <div class="mb-2 rounded-xl border border-[#d9d4f5] bg-[#f7f5ff] p-3">
-          <div class="block text-xs font-extrabold text-[#6554c0] mb-1">GitHub 엑셀 자동 연동</div>
-          <input id="adminExcelFile" type="file" accept=".xlsx,.xls" class="block w-full text-xs text-[#162237] file:mr-2 file:rounded-lg file:border-0 file:bg-[#6554c0] file:px-3 file:py-2 file:text-white file:font-bold" />
-          <p class="mt-1 text-[10.5px] text-[#728097]">같은 저장소 최상위 폴더의 실시간raw.xlsx를 페이지 접속 시 자동으로 읽습니다. 엑셀을 GitHub에 같은 파일명으로 교체한 뒤 페이지를 새로고침하면 최신 데이터가 반영됩니다. 아래 파일 선택은 수동 테스트용입니다.</p>
-        </div>
-
-        <div class="text-[11px] text-[#728097] bg-[#fcfbff] border border-[#e5eaf2] rounded-xl p-2.5">
-          <p class="font-bold text-[#6554c0] mb-1">직접 붙여넣기용 컬럼 순서 (기존 CSV 방식):</p>
-          <p class="font-mono text-[10.5px] text-[#162237] bg-white p-1.5 rounded border border-[#e5eaf2] overflow-x-auto whitespace-nowrap">
-            영업사원명, 담당권역, 거래처명, 판매모델(색상/용량), 신규, MNP, 기변, 중고신규, 중고MNP, 중고기변, 인터넷, IPTV, 남은재고
-          </p>
-        </div>
-
-        <div>
-          <label for="rawTextarea" class="block text-xs font-bold text-[#162237] mb-1">RAW 데이터 입력창</label>
-          <textarea id="rawTextarea" rows="6" placeholder="엑셀에서 드래그 복사한 데이터를 붙여넣거나 CSV 내용을 입력하세요..." class="w-full font-mono text-xs bg-[#f8fafd] border border-[#cbd5e1] rounded-xl p-3 text-[#162237] focus:outline-none focus:border-[#6554c0]"></textarea>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 border-t border-[#e5eaf2] bg-[#f8fafd] flex items-center justify-between gap-2">
-        <button id="resetDefaultDataBtn" type="button" class="px-3 py-2.5 rounded-xl border border-[#e5eaf2] bg-white text-xs font-bold text-[#cd5362] cursor-pointer">
-          초기화
-        </button>
-        <div class="flex items-center gap-2 flex-1 justify-end">
-          <button id="cancelAdminModalBtn" type="button" class="px-4 py-2.5 rounded-xl border border-[#e5eaf2] bg-white text-xs font-bold text-[#728097] cursor-pointer">
-            닫기
-          </button>
-          <button id="applyRawDataBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#6554c0] text-white text-xs font-extrabold shadow-sm cursor-pointer">
-            ✓ 현재시각으로 즉시 반영
-          </button>
+      <div class="sheet-foot">
+        <button id="resetDefaultDataBtn" type="button" class="btn-ghost" style="color:var(--red);">초기화</button>
+        <div style="display:flex;gap:8px;">
+          <button id="cancelAdminModalBtn" type="button" class="btn-ghost">닫기</button>
+          <button id="applyRawDataBtn" type="button" class="btn-primary">즉시 반영</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 토스트 알림 컨테이너 -->
   <div id="toastBox"></div>
 
   <script>
@@ -807,117 +944,54 @@
           const key = hourKey();
           if (key === lastLoggedHour) return;
           lastLoggedHour = key;
-          fetch(ACCESS_LOG_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ device: device }) }).catch(() => {});
+          fetch(ACCESS_LOG_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ device }) }).catch(() => {});
         } catch (e) {}
       };
     })();
 
     accessLogger();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        accessLogger();
-      }
+      if (document.visibilityState === 'visible') accessLogger();
     });
 
-    document.addEventListener('contextmenu', function (e) {
-      e.preventDefault();
-      return false;
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'F12' || e.keyCode === 123) {
-        e.preventDefault();
-        return false;
-      }
-      if (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) {
-        e.preventDefault();
-        return false;
-      }
-      if (e.ctrlKey && ['U', 'u'].includes(e.key)) {
-        e.preventDefault();
-        return false;
-      }
+    document.addEventListener('contextmenu', (e) => { e.preventDefault(); return false; });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+      if (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) { e.preventDefault(); return false; }
+      if (e.ctrlKey && ['U', 'u'].includes(e.key)) { e.preventDefault(); return false; }
     });
 
     const ADMIN_PASSWORD = 'd13225650#';
-
-    const TEAM_SALESPERSONS = [
-      '강창규',
-      '김경호',
-      '김아람',
-      '김요한',
-      '박인규',
-      '유승현',
-      '이근용'
-    ];
-
-    function isMagiTeam(name) {
-      return String(name ?? '').replace(/\s/g, '').includes('마기');
-    }
+    const TEAM_SALESPERSONS = ['강창규', '김경호', '김아람', '김요한', '박인규', '유승현', '이근용'];
+    const isMagiTeam = (name) => String(name ?? '').replace(/\s/g, '').includes('마기');
 
     const OPENING_TYPES = [
-      { key: '신규', label: '신규', group: 'newhs', color: '#6554c0', badgeClass: 'badge-purple' },
-      { key: 'MNP', label: 'MNP', group: 'newhs', color: '#078b83', badgeClass: 'badge-teal' },
-      { key: '기변', label: '기변', group: 'newhs', color: '#2563eb', badgeClass: 'badge-blue' },
-      { key: '중고신규', label: '중고신규', group: 'used', color: '#d77922', badgeClass: 'badge-orange' },
-      { key: '중고MNP', label: '중고MNP', group: 'used', color: '#cd5362', badgeClass: 'badge-red' },
-      { key: '중고기변', label: '중고기변', group: 'used', color: '#64748b', badgeClass: 'badge-slate' }
-    ];
-
-    const INITIAL_RECORDS = [
-      { salesperson: '강창규', region: '광장1권역', store: '광장직영본점', model: '갤럭시 S26 울트라 512G (화이트)', 신규: 4, MNP: 7, 기변: 6, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 6, tv: 5, stock: 11 },
-      { salesperson: '강창규', region: '광장1권역', store: '광장직영본점', model: '아이폰 18 프로 256G (검정)', 신규: 3, MNP: 5, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 2, stock: 2 },
-      { salesperson: '강창규', region: '광장1권역', store: '구의역중앙점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 3, 중고MNP: 4, 중고기변: 2, internet: 2, tv: 1, stock: 20 },
-      { salesperson: '김경호', region: '광장2권역', store: '건대입구로데오점', model: '아이폰 18 프로 256G (검정)', 신규: 5, MNP: 8, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 5, tv: 4, stock: 8 },
-      { salesperson: '김경호', region: '광장2권역', store: '건대입구로데오점', model: '갤럭시 Z 플립7 256G (민트)', 신규: 2, MNP: 3, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 2, tv: 1, stock: 0 },
-      { salesperson: '김경호', region: '광장2권역', store: '자양사거리점', model: '갤럭시 S26 256G (실버)', 신규: 3, MNP: 4, 기변: 5, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 3, stock: 14 },
-      { salesperson: '김아람', region: '강변/천호권', store: '강변테크노마트점', model: '갤럭시 S26 울트라 512G (티타늄)', 신규: 3, MNP: 6, 기변: 6, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 5, tv: 4, stock: 9 },
-      { salesperson: '김아람', region: '강변/천호권', store: '강변테크노마트점', model: '아이폰 18 128G (화이트)', 신규: 4, MNP: 4, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 2, stock: 2 },
-      { salesperson: '김아람', region: '강변/천호권', store: '천호현대백화점앞점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 2, 중고MNP: 3, 중고기변: 2, internet: 1, tv: 1, stock: 15 },
-      { salesperson: '김요한', region: '성수/왕십리권', store: '성수연무장길점', model: '아이폰 18 프로 256G (실버)', 신규: 4, MNP: 6, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 6 },
-      { salesperson: '김요한', region: '성수/왕십리권', store: '성수연무장길점', model: '아이폰 18 128G (블랙)', 신규: 3, MNP: 4, 기변: 2, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 2, tv: 1, stock: 7 },
-      { salesperson: '김요한', region: '성수/왕십리권', store: '왕십리역사점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 4, 중고MNP: 5, 중고기변: 3, internet: 2, tv: 2, stock: 22 },
-      { salesperson: '박인규', region: '군자/중곡권', store: '군자역사거리점', model: '갤럭시 S26 256G (블랙)', 신규: 4, MNP: 5, 기변: 5, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 5, tv: 4, stock: 11 },
-      { salesperson: '박인규', region: '군자/중곡권', store: '군자역사거리점', model: '갤럭시 S26 울트라 512G (화이트)', 신규: 2, MNP: 4, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 2 },
-      { salesperson: '박인규', region: '군자/중곡권', store: '아차산역점', model: '갤럭시 A56 5G (블랙)', 신규: 3, MNP: 2, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 2, stock: 18 },
-      { salesperson: '유승현', region: '잠실/송파권', store: '잠실새내역점', model: '갤럭시 S26 256G (실버)', 신규: 3, MNP: 6, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 9 },
-      { salesperson: '유승현', region: '잠실/송파권', store: '잠실새내역점', model: '갤럭시 Z 플립7 256G (크림)', 신규: 3, MNP: 4, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 3, tv: 3, stock: 1 },
-      { salesperson: '유승현', region: '잠실/송파권', store: '석촌호수점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 3, 중고MNP: 3, 중고기변: 2, internet: 2, tv: 1, stock: 16 },
-      { salesperson: '이근용', region: '화양/어린이대공원권', store: '어린이대공원역점', model: '갤럭시 A56 5G (화이트)', 신규: 4, MNP: 5, 기변: 4, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 4, tv: 3, stock: 12 },
-      { salesperson: '이근용', region: '화양/어린이대공원권', store: '어린이대공원역점', model: '갤럭시 S26 256G (화이트)', 신규: 2, MNP: 4, 기변: 3, 중고신규: 0, 중고MNP: 0, 중고기변: 0, internet: 2, tv: 2, stock: 2 },
-      { salesperson: '이근용', region: '화양/어린이대공원권', store: '화양사거리점', model: '중고/자급제 유심단독', 신규: 0, MNP: 0, 기변: 0, 중고신규: 2, 중고MNP: 3, 중고기변: 2, internet: 2, tv: 1, stock: 14 }
+      { key: '신규', label: '신규', color: '#6554c0' },
+      { key: 'MNP', label: 'MNP', color: '#078b83' },
+      { key: '기변', label: '기변', color: '#2563eb' },
+      { key: '중고신규', label: '중고신규', color: '#d77922' },
+      { key: '중고MNP', label: '중고MNP', color: '#cd5362' },
+      { key: '중고기변', label: '중고기변', color: '#64748b' }
     ];
 
     const state = {
-      records: JSON.parse(JSON.stringify(INITIAL_RECORDS)),
+      records: [],
       lastRawUploadedAt: '엑셀 불러오는 중...',
       isAdminAuthenticated: false,
       selectedSalesperson: 'ALL',
       spSortMode: 'default',
       spSearchQuery: '',
-      expandedModelName: '갤럭시 S26 울트라 512G'
+      expandedModelName: ''
     };
 
-    function stripModelColor(modelName) {
-      if (!modelName) return '기타단말';
-      return modelName.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    }
+    const stripModelColor = (modelName) => !modelName
+      ? '기타단말'
+      : modelName.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
 
-    function getRecordNewHs(r) {
-      return (r.신규 || 0) + (r.MNP || 0) + (r.기변 || 0);
-    }
-
-    function getRecordUsed(r) {
-      return (r.중고신규 || 0) + (r.중고MNP || 0) + (r.중고기변 || 0);
-    }
-
-    function getRecordWireless(r) {
-      return getRecordNewHs(r) + getRecordUsed(r);
-    }
-
-    function getRecordWire(r) {
-      return (r.internet || 0);
-    }
+    const getRecordNewHs = (r) => (r.신규 || 0) + (r.MNP || 0) + (r.기변 || 0);
+    const getRecordUsed = (r) => (r.중고신규 || 0) + (r.중고MNP || 0) + (r.중고기변 || 0);
+    const getRecordWireless = (r) => getRecordNewHs(r) + getRecordUsed(r);
+    const getRecordWire = (r) => (r.internet || 0);
 
     function formatKoreanTimestamp(date = new Date()) {
       const parts = new Intl.DateTimeFormat('ko-KR', {
@@ -937,23 +1011,27 @@
 
     function renderOverviewTab() {
       const records = state.records;
-
       let totalNewHs = 0, totalUsed = 0, totalInternet = 0, totalTvDongpan = 0;
       let totalInternetDongpan = 0, totalInternetSingle = 0;
       const typeTotals = { 신규: 0, MNP: 0, 기변: 0, 중고신규: 0, 중고MNP: 0, 중고기변: 0 };
 
-      records.forEach(r => {
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
         totalNewHs += getRecordNewHs(r);
         totalUsed += getRecordUsed(r);
         totalInternet += (r.internet || 0);
         totalInternetDongpan += (r.internetDongpan || 0);
         totalInternetSingle += (r.internetSingle || 0);
         totalTvDongpan += (r.tvDongpan || 0);
-        OPENING_TYPES.forEach(t => { typeTotals[t.key] += (r[t.key] || 0); });
-      });
+        typeTotals.신규 += (r.신규 || 0);
+        typeTotals.MNP += (r.MNP || 0);
+        typeTotals.기변 += (r.기변 || 0);
+        typeTotals.중고신규 += (r.중고신규 || 0);
+        typeTotals.중고MNP += (r.중고MNP || 0);
+        typeTotals.중고기변 += (r.중고기변 || 0);
+      }
 
       const totalWireless = totalNewHs + totalUsed;
-
       document.getElementById('kpiTotalWireless').textContent = totalWireless.toLocaleString();
       document.getElementById('kpiHeroNewHs').textContent = `${totalNewHs}건`;
       document.getElementById('kpiHeroUsed').textContent = `${totalUsed}건`;
@@ -973,38 +1051,35 @@
       document.getElementById('newVsUsedSummary').textContent = `NEW H/S ${totalNewHs}건 · 중고 ${totalUsed}건`;
       document.getElementById('typeStackBar').innerHTML = OPENING_TYPES.map(t => {
         const pct = totalWireless > 0 ? (typeTotals[t.key] / totalWireless) * 100 : 0;
-        return `<div style="width:${pct}%; background:${t.color};"></div>`;
+        return `<div style="width:${pct}%;background:${t.color};"></div>`;
       }).join('');
 
       document.getElementById('typeMiniChipGrid').innerHTML = OPENING_TYPES.map(t => {
         const cnt = typeTotals[t.key];
         const share = totalWireless > 0 ? ((cnt / totalWireless) * 100).toFixed(0) : '0';
-        return `
-          <div class="bg-[#f8fafd] border border-[#e5eaf2] rounded-xl px-2.5 py-2 flex items-center justify-between">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${t.color};"></span>
-              <span class="text-[11.5px] font-bold text-[#162237] truncate">${t.label}</span>
-            </div>
-            <div class="text-right flex-shrink-0">
-              <span class="text-xs font-extrabold" style="color:${t.color}">${cnt}건</span>
-              <span class="text-[10px] text-[#728097] ml-0.5">(${share}%)</span>
-            </div>
+        return `<div class="type-mini-chip">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span style="width:8px;height:8px;border-radius:999px;background:${t.color};flex-shrink:0;"></span>
+            <span style="font-size:11.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.label}</span>
           </div>
-        `;
+          <div style="white-space:nowrap;flex-shrink:0;">
+            <span style="font-size:12px;font-weight:800;color:${t.color};">${cnt}건</span>
+            <span style="font-size:10px;color:var(--muted);">(${share}%)</span>
+          </div>
+        </div>`;
       }).join('');
 
       const modelMap = {};
-      records.forEach(r => {
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
         const sales = getRecordWireless(r);
-        if (sales <= 0) return;
-        const rankingSource = r.representativeModel || r.model;
-        const baseModel = stripModelColor(rankingSource);
-        if (!baseModel || baseModel === '허수' || baseModel === '유선' || baseModel === '재고' || baseModel === '중고가입') return;
-        if (!modelMap[baseModel]) modelMap[baseModel] = { model: baseModel, sales: 0 };
-        modelMap[baseModel].sales += sales;
-      });
-      const sortedModels = Object.values(modelMap)
-        .filter(m => m.sales > 0)
+        if (sales <= 0) continue;
+        const baseModel = stripModelColor(r.representativeModel || r.model);
+        if (!baseModel || ['허수', '유선', '재고', '중고가입'].includes(baseModel)) continue;
+        modelMap[baseModel] = (modelMap[baseModel] || 0) + sales;
+      }
+      const sortedModels = Object.entries(modelMap)
+        .map(([model, sales]) => ({ model, sales }))
         .sort((a, b) => b.sales - a.sales)
         .slice(0, 7);
       const maxModelSales = sortedModels[0]?.sales || 1;
@@ -1013,413 +1088,299 @@
         const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-etc';
         const barPct = Math.round((m.sales / maxModelSales) * 100);
         const sharePct = totalWireless > 0 ? ((m.sales / totalWireless) * 100).toFixed(1) : '0.0';
-        return `
-          <div class="p-3 rounded-xl bg-[#f8fafd] border border-[#e5eaf2] active:scale-[0.99] transition cursor-pointer" onclick="jumpToModelTab('${m.model.replace(/'/g, "\\'")}')">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="rank-badge ${rankClass}">${idx + 1}</span>
-                <span class="text-[13px] font-extrabold text-[#162237] truncate">${m.model}</span>
-              </div>
-              <div class="flex items-center gap-1.5 flex-shrink-0">
-                <span class="text-[11px] font-semibold text-[#728097]">${sharePct}%</span>
-                <span class="text-[14px] font-extrabold text-[#6554c0]">${m.sales}대</span>
-              </div>
+        const safeModel = m.model.replace(/'/g, "\\'");
+        return `<div class="rank-item" onclick="jumpToModelTab('${safeModel}')">
+          <div class="row-between" style="margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="rank-badge ${rankClass}">${idx + 1}</span>
+              <span style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.model}</span>
             </div>
-            <div class="bar-track h-1.5">
-              <div class="bar-fill" style="width:${barPct}%; background:${idx === 0 ? '#6554c0' : idx === 1 ? '#078b83' : '#3b82f6'};"></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <span style="font-size:11px;font-weight:600;color:var(--muted);">${sharePct}%</span>
+              <span style="font-size:14px;font-weight:800;color:var(--purple);">${m.sales}대</span>
             </div>
           </div>
-        `;
+          <div class="bar-track"><div class="bar-fill" style="width:${barPct}%;background:${idx === 0 ? '#6554c0' : idx === 1 ? '#078b83' : '#3b82f6'};"></div></div>
+        </div>`;
       }).join('');
 
       const spMap = {};
-      TEAM_SALESPERSONS.forEach(name => {
-        spMap[name] = { salesperson: name, region: '', wireless: 0, newHs: 0, used: 0, wire: 0 };
-      });
-      records.forEach(r => {
-        if (!TEAM_SALESPERSONS.includes(r.salesperson)) return;
-        if (!spMap[r.salesperson]) return;
-        if (!spMap[r.salesperson].region && r.region) spMap[r.salesperson].region = r.region;
+      TEAM_SALESPERSONS.forEach(name => { spMap[name] = { salesperson: name, wireless: 0, wire: 0 }; });
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
+        if (!spMap[r.salesperson]) continue;
         spMap[r.salesperson].wireless += getRecordWireless(r);
-        spMap[r.salesperson].newHs += getRecordNewHs(r);
-        spMap[r.salesperson].used += getRecordUsed(r);
         spMap[r.salesperson].wire += getRecordWire(r);
-      });
+      }
       const sortedSps = Object.values(spMap).sort((a, b) => b.wireless - a.wireless);
       const maxSpSales = sortedSps[0]?.wireless || 1;
 
       document.getElementById('overviewSpRankList').innerHTML = sortedSps.map((sp, idx) => {
         const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-etc';
         const barPct = Math.round((sp.wireless / maxSpSales) * 100);
-        return `
-          <div class="p-3 rounded-xl bg-[#f8fafd] border border-[#e5eaf2] active:scale-[0.99] transition cursor-pointer" onclick="jumpToSalespersonTab('${sp.salesperson.replace(/'/g, "\\'")}')">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="rank-badge ${rankClass}">${idx + 1}</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[13.5px] font-extrabold text-[#162237] truncate">${sp.salesperson}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 flex-shrink-0">
-                <span class="badge badge-slate text-[10.5px]">유선 ${sp.wire}</span>
-                <span class="text-[14.5px] font-extrabold text-[#078b83]">${sp.wireless}대</span>
-              </div>
+        const safeSp = sp.salesperson.replace(/'/g, "\\'");
+        return `<div class="rank-item" onclick="jumpToSalespersonTab('${safeSp}')">
+          <div class="row-between" style="margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="rank-badge ${rankClass}">${idx + 1}</span>
+              <span style="font-size:13.5px;font-weight:800;white-space:nowrap;">${sp.salesperson}</span>
             </div>
-            <div class="bar-track h-1.5">
-              <div class="bar-fill" style="width:${barPct}%; background:${idx === 0 ? '#078b83' : idx === 1 ? '#6554c0' : '#0ea5e9'};"></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <span class="badge badge-slate badge-sm">유선 ${sp.wire}</span>
+              <span style="font-size:14.5px;font-weight:800;color:var(--teal);">${sp.wireless}대</span>
             </div>
           </div>
-        `;
+          <div class="bar-track"><div class="bar-fill" style="width:${barPct}%;background:${idx === 0 ? '#078b83' : idx === 1 ? '#6554c0' : '#0ea5e9'};"></div></div>
+        </div>`;
       }).join('');
     }
 
     function renderSalespersonTab() {
       const records = state.records;
-
-      let agencyTotalNewHs = 0;
-      let agencyTotalUsed = 0;
-      let agencyTotalInternet = 0;
-      let agencyTotalTv = 0;
+      let agencyTotalNewHs = 0, agencyTotalUsed = 0, agencyTotalInternet = 0, agencyTotalTv = 0;
 
       const PICKER_NAMES = ['강창규', '김경호', '김아람', '김요한', '마기팀', '박인규', '유승현', '이근용'];
       const spAgg = {};
-      PICKER_NAMES.forEach(name => {
-        spAgg[name] = { salesperson: name, region: '', wireless: 0, newHs: 0, used: 0, wire: 0 };
-      });
+      PICKER_NAMES.forEach(name => { spAgg[name] = { salesperson: name, wireless: 0 }; });
 
-      records.forEach(r => {
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
         const nh = getRecordNewHs(r);
         const us = getRecordUsed(r);
-
         agencyTotalNewHs += nh;
         agencyTotalUsed += us;
         agencyTotalInternet += (r.internet || 0);
         agencyTotalTv += (r.tv || 0);
+        if (spAgg[r.salesperson]) spAgg[r.salesperson].wireless += (nh + us);
+      }
 
-        if (!spAgg[r.salesperson]) return;
-        if (!spAgg[r.salesperson].region && r.region) spAgg[r.salesperson].region = r.region;
-        spAgg[r.salesperson].wireless += (nh + us);
-        spAgg[r.salesperson].newHs += nh;
-        spAgg[r.salesperson].used += us;
-        spAgg[r.salesperson].wire += (r.internet || 0);
-      });
-
-      const spList = PICKER_NAMES.map(name => spAgg[name]);
-
-      const pickerEl = document.getElementById('salespersonPicker');
-      pickerEl.innerHTML = spList.map(sp => `
-        <button type="button" class="picker-chip ${state.selectedSalesperson === sp.salesperson ? 'active' : ''}" onclick="selectSpChip('${sp.salesperson.replace(/'/g, "\\'")}')">
-          <span class="truncate">${sp.salesperson}</span>
+      document.getElementById('salespersonPicker').innerHTML = PICKER_NAMES.map(name => {
+        const sp = spAgg[name];
+        const safeName = name.replace(/'/g, "\\'");
+        return `<button type="button" class="picker-chip ${state.selectedSalesperson === name ? 'active' : ''}" onclick="selectSpChip('${safeName}')">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${name}</span>
           <span class="chip-count">${sp.wireless}</span>
-        </button>
-      `).join('');
+        </button>`;
+      }).join('');
 
       const resetBtnEl = document.getElementById('resetSpFilterBtn');
-      resetBtnEl.className = state.selectedSalesperson === 'ALL'
-        ? 'text-[11px] font-extrabold text-white bg-[#6554c0] px-2.5 py-1 rounded-full cursor-pointer'
-        : 'text-[11px] font-bold text-[#6554c0] px-2.5 py-1 cursor-pointer';
+      resetBtnEl.style.background = state.selectedSalesperson === 'ALL' ? 'var(--purple)' : 'transparent';
+      resetBtnEl.style.color = state.selectedSalesperson === 'ALL' ? '#fff' : 'var(--purple)';
+      resetBtnEl.style.padding = '4px 10px';
+      resetBtnEl.style.borderRadius = '999px';
 
       const isAll = state.selectedSalesperson === 'ALL';
-      const targetRecords = isAll
-        ? records
-        : records.filter(r => r.salesperson === state.selectedSalesperson);
+      const targetRecords = isAll ? records : records.filter(r => r.salesperson === state.selectedSalesperson);
 
       let selNewHs = 0, selUsed = 0, selInternet = 0, selTv = 0;
-      targetRecords.forEach(r => {
+      for (let i = 0; i < targetRecords.length; i++) {
+        const r = targetRecords[i];
         selNewHs += getRecordNewHs(r);
         selUsed += getRecordUsed(r);
         selInternet += (r.internet || 0);
         selTv += (r.tv || 0);
-      });
+      }
 
-      const selWirelessTotal = selNewHs + selUsed;
-
-      const calcShare = (part, total) => {
-        if (isAll) return '100%';
-        if (!total || total === 0) return '0.0%';
-        return `${((part / total) * 100).toFixed(1)}%`;
-      };
-
-      const newHsShareText = calcShare(selNewHs, agencyTotalNewHs);
-      const usedShareText = calcShare(selUsed, agencyTotalUsed);
-      const internetShareText = calcShare(selInternet, agencyTotalInternet);
-      const tvShareText = calcShare(selTv, agencyTotalTv);
-
-      const cardTitle = isAll
-        ? `광장대리점 전체 (${TEAM_SALESPERSONS.length}명)`
-        : `${state.selectedSalesperson}`;
-
+      const calcShare = (part, total) => isAll ? '전체 100%' : (!total ? '점유 0.0%' : `점유 ${((part / total) * 100).toFixed(1)}%`);
       const uniqueStoreCount = new Set(targetRecords.map(r => `${r.salesperson}__${r.store}`)).size;
       const lowStockRowCount = targetRecords.filter(r => r.modelKey && (r.stock ?? 0) <= 2 && getRecordWireless(r) > 0).length;
 
       document.getElementById('selectedSpSummaryCard').innerHTML = `
-        <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 items-center">
-          <div><span class="badge badge-purple text-[11px]">선택 실적 요약</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;">
+          <div><span class="badge badge-purple badge-sm">선택 실적 요약</span></div>
           <div></div>
-          <h3 class="text-[16px] leading-tight font-extrabold text-[#162237] truncate">${cardTitle}</h3>
-          <div class="text-[16px] leading-tight font-extrabold text-[#6554c0] text-right whitespace-nowrap">무선 ${selWirelessTotal}건</div>
+          <h3 style="font-size:16px;font-weight:800;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isAll ? `광장대리점 전체 (${TEAM_SALESPERSONS.length}명)` : state.selectedSalesperson}</h3>
+          <div style="font-size:16px;font-weight:800;color:var(--purple);text-align:right;white-space:nowrap;">무선 ${selNewHs + selUsed}건</div>
           <div></div>
-          <p class="text-[10.5px] leading-tight font-bold text-[#078b83] text-right whitespace-nowrap">유선(초고속) ${selInternet}건</p>
+          <p style="font-size:10.5px;font-weight:700;color:var(--teal);text-align:right;margin:0;white-space:nowrap;">유선(초고속) ${selInternet}건</p>
         </div>
 
-        <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-[#e5eaf2]/80 text-center">
-          <div class="bg-white rounded-xl py-2.5 px-1 border border-[#e5eaf2]">
-            <div class="text-[10.5px] font-extrabold text-[#728097]">NEW HS</div>
-            <div class="text-[15px] font-extrabold text-[#6554c0] mt-0.5">${selNewHs}건</div>
-            <div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#6554c0]/10 text-[#6554c0]">${isAll ? '전체 100%' : `점유 ${newHsShareText}`}</span></div>
+        <div class="grid-4" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(229,234,242,0.8);">
+          <div class="summary-subbox">
+            <div style="font-size:10.5px;font-weight:800;color:var(--muted);">NEW HS</div>
+            <div style="font-size:15px;font-weight:800;color:var(--purple);margin-top:2px;">${selNewHs}건</div>
+            <div style="margin-top:4px;"><span class="badge badge-purple badge-sm">${calcShare(selNewHs, agencyTotalNewHs)}</span></div>
           </div>
-          <div class="bg-white rounded-xl py-2.5 px-1 border border-[#e5eaf2]">
-            <div class="text-[10.5px] font-extrabold text-[#728097]">중고</div>
-            <div class="text-[15px] font-extrabold text-[#d77922] mt-0.5">${selUsed}건</div>
-            <div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#d77922]/12 text-[#d77922]">${isAll ? '전체 100%' : `점유 ${usedShareText}`}</span></div>
+          <div class="summary-subbox">
+            <div style="font-size:10.5px;font-weight:800;color:var(--muted);">중고</div>
+            <div style="font-size:15px;font-weight:800;color:var(--orange);margin-top:2px;">${selUsed}건</div>
+            <div style="margin-top:4px;"><span class="badge badge-orange badge-sm">${calcShare(selUsed, agencyTotalUsed)}</span></div>
           </div>
-          <div class="bg-white rounded-xl py-2.5 px-1 border border-[#e5eaf2]">
-            <div class="text-[10.5px] font-extrabold text-[#728097]">초고속</div>
-            <div class="text-[15px] font-extrabold text-[#078b83] mt-0.5">${selInternet}건</div>
-            <div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#078b83]/10 text-[#078b83]">${isAll ? '전체 100%' : `점유 ${internetShareText}`}</span></div>
+          <div class="summary-subbox">
+            <div style="font-size:10.5px;font-weight:800;color:var(--muted);">초고속</div>
+            <div style="font-size:15px;font-weight:800;color:var(--teal);margin-top:2px;">${selInternet}건</div>
+            <div style="margin-top:4px;"><span class="badge badge-teal badge-sm">${calcShare(selInternet, agencyTotalInternet)}</span></div>
           </div>
-          <div class="bg-white rounded-xl py-2.5 px-1 border border-[#e5eaf2]">
-            <div class="text-[10.5px] font-extrabold text-[#728097]">IPTV</div>
-            <div class="text-[15px] font-extrabold text-[#2563eb] mt-0.5">${selTv}건</div>
-            <div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2563eb]/10 text-[#2563eb]">${isAll ? '전체 100%' : `점유 ${tvShareText}`}</span></div>
+          <div class="summary-subbox">
+            <div style="font-size:10.5px;font-weight:800;color:var(--muted);">IPTV</div>
+            <div style="font-size:15px;font-weight:800;color:var(--blue);margin-top:2px;">${selTv}건</div>
+            <div style="margin-top:4px;"><span class="badge badge-blue badge-sm">${calcShare(selTv, agencyTotalTv)}</span></div>
           </div>
         </div>
 
-        <div class="mt-2.5 flex items-center justify-between text-[11.5px]">
-          <span class="text-[#728097] font-medium">
-            거래처 <strong class="text-[#162237]">${uniqueStoreCount}곳</strong> · 모델내역 <strong class="text-[#162237]">${targetRecords.length}건</strong>
-          </span>
-          <span class="${lowStockRowCount > 0 ? 'text-[#cd5362] font-extrabold' : 'text-[#078b83] font-bold'}">
+        <div class="row-between" style="margin-top:10px;font-size:11.5px;">
+          <span style="color:var(--muted);">거래처 <strong>${uniqueStoreCount}곳</strong> · 모델내역 <strong>${targetRecords.length}건</strong></span>
+          <span style="color:${lowStockRowCount > 0 ? 'var(--red)' : 'var(--teal)'};font-weight:800;">
             ${lowStockRowCount > 0 ? `⚠️ 재고부족(0~2대) ${lowStockRowCount}건` : '✓ 전 모델 재고 양호'}
           </span>
         </div>
       `;
 
       document.querySelectorAll('.sp-sort-btn').forEach(btn => {
-        const isAct = btn.dataset.sort === state.spSortMode;
-        btn.className = isAct
-          ? 'sp-sort-btn flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#6554c0] shadow-xs cursor-pointer'
-          : 'sp-sort-btn flex-1 py-1.5 rounded-lg text-xs font-bold text-[#728097] cursor-pointer';
+        btn.classList.toggle('active', btn.dataset.sort === state.spSortMode);
       });
 
       const q = state.spSearchQuery.trim().toLowerCase();
       const storeGroupsMap = {};
 
-      targetRecords.forEach(r => {
-        if (q !== '') {
+      for (let i = 0; i < targetRecords.length; i++) {
+        const r = targetRecords[i];
+        if (q) {
           const match = r.store.toLowerCase().includes(q) ||
-                        (r.pcode || '').toLowerCase().includes(q) ||
-                        r.model.toLowerCase().includes(q) ||
-                        r.salesperson.toLowerCase().includes(q);
-          if (!match) return;
+            (r.pcode || '').toLowerCase().includes(q) ||
+            r.model.toLowerCase().includes(q) ||
+            r.salesperson.toLowerCase().includes(q);
+          if (!match) continue;
         }
-
         const groupKey = `${r.salesperson}__${r.pcode || ''}__${r.store}`;
         if (!storeGroupsMap[groupKey]) {
           storeGroupsMap[groupKey] = {
-            store: r.store,
-            pcode: r.pcode || '',
-            salesperson: r.salesperson,
-            region: r.region,
-            items: [],
-            totalNew: 0,
-            totalMnp: 0,
-            totalChange: 0,
-            totalUsed: 0,
-            totalWire: 0,
-            minStock: Infinity,
-            hasLowStock: false
+            store: r.store, pcode: r.pcode || '', salesperson: r.salesperson,
+            items: [], totalNew: 0, totalMnp: 0, totalChange: 0, totalUsed: 0, totalWire: 0,
+            minStock: Infinity, hasLowStock: false
           };
         }
-
+        const g = storeGroupsMap[groupKey];
         const us = getRecordUsed(r);
         const wr = getRecordWire(r);
         const st = r.stock ?? 0;
-
-        storeGroupsMap[groupKey].items.push(r);
-        storeGroupsMap[groupKey].totalNew += (r.신규 || 0);
-        storeGroupsMap[groupKey].totalMnp += (r.MNP || 0);
-        storeGroupsMap[groupKey].totalChange += (r.기변 || 0);
-        storeGroupsMap[groupKey].totalUsed += us;
-        storeGroupsMap[groupKey].totalWire += wr;
+        g.items.push(r);
+        g.totalNew += (r.신규 || 0);
+        g.totalMnp += (r.MNP || 0);
+        g.totalChange += (r.기변 || 0);
+        g.totalUsed += us;
+        g.totalWire += wr;
         if (r.modelKey) {
-          if (st < storeGroupsMap[groupKey].minStock) storeGroupsMap[groupKey].minStock = st;
-          if (st <= 2 && getRecordWireless(r) > 0) storeGroupsMap[groupKey].hasLowStock = true;
+          if (st < g.minStock) g.minStock = st;
+          if (st <= 2 && getRecordWireless(r) > 0) g.hasLowStock = true;
         }
-      });
+      }
 
-      let storeGroups = Object.values(storeGroupsMap);
-
+      const storeGroups = Object.values(storeGroupsMap);
       if (state.spSortMode === 'highWireless') {
         storeGroups.sort((a, b) => (b.totalNew + b.totalMnp + b.totalChange + b.totalUsed) - (a.totalNew + a.totalMnp + a.totalChange + a.totalUsed));
       } else if (state.spSortMode === 'highWire') {
         storeGroups.sort((a, b) => b.totalWire - a.totalWire);
       }
 
-      const lowStoreGroupsCount = storeGroups.filter(g => g.hasLowStock).length;
       document.getElementById('spStoreGroupCount').textContent = `(${storeGroups.length}곳)`;
-      document.getElementById('spLowStockCountBadge').textContent = `재고주의 ${lowStoreGroupsCount}곳`;
+      document.getElementById('spLowStockCountBadge').textContent = `재고주의 ${storeGroups.filter(g => g.hasLowStock).length}곳`;
 
       const listEl = document.getElementById('spStoreGroupedList');
-      if (storeGroups.length === 0) {
-        listEl.innerHTML = `
-          <div class="card p-8 text-center text-xs font-bold text-[#728097]">
-            검색어와 일치하는 거래처 판매 내역이 없습니다.
-          </div>
-        `;
+      if (!storeGroups.length) {
+        listEl.innerHTML = `<div class="card" style="padding:28px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);">검색어와 일치하는 거래처 판매 내역이 없습니다.</div>`;
         return;
       }
 
       listEl.innerHTML = storeGroups.map(g => {
-        const cardBorder = g.hasLowStock ? 'border-[#cd5362]/45' : 'border-[#e5eaf2]';
         const visibleItems = g.items.filter(item => getRecordWireless(item) > 0 || (item.internet || 0) > 0);
         const modelRowsHtml = visibleItems.map(item => {
-          const newCount = item.신규 || 0;
-          const mnpCount = item.MNP || 0;
-          const changeCount = item.기변 || 0;
           const us = getRecordUsed(item);
           const wr = getRecordWire(item);
           const stock = item.stock;
-
-          let stockBadge = '';
-          if (!item.modelKey) {
-            stockBadge = `<span class="text-[11px] font-bold text-[#a0abbc]">-</span>`;
-          } else if (stock === null || stock === undefined) {
-            stockBadge = `<span class="badge badge-slate text-[10px] px-1.5">전체 ${g.minStock === Infinity ? 0 : g.minStock}대</span>`;
-          } else if (stock === 0) {
-            stockBadge = `<span class="badge badge-red text-[10px] px-1.5">🚨 0대</span>`;
-          } else if (stock <= 2) {
-            stockBadge = `<span class="badge badge-red text-[10px] px-1.5">⚠️ ${stock}대</span>`;
-          } else if (stock <= 5) {
-            stockBadge = `<span class="badge badge-orange text-[10px] px-1.5">주의 ${stock}대</span>`;
-          } else {
-            stockBadge = `<span class="badge badge-slate text-[10px] px-1.5">${stock}대</span>`;
+          let stockBadge = `<span style="font-size:11px;font-weight:700;color:#a0abbc;">-</span>`;
+          if (item.modelKey) {
+            if (stock === null || stock === undefined) stockBadge = `<span class="badge badge-slate badge-sm">전체 ${g.minStock === Infinity ? 0 : g.minStock}대</span>`;
+            else if (stock === 0) stockBadge = `<span class="badge badge-red badge-sm">🚨 0대</span>`;
+            else if (stock <= 2) stockBadge = `<span class="badge badge-red badge-sm">⚠️ ${stock}대</span>`;
+            else if (stock <= 5) stockBadge = `<span class="badge badge-orange badge-sm">주의 ${stock}대</span>`;
+            else stockBadge = `<span class="badge badge-slate badge-sm">${stock}대</span>`;
           }
 
-          const detailParts = OPENING_TYPES.map(t => {
-            const val = item[t.key] || 0;
-            return val > 0 ? `${t.label}${val}` : '';
-          }).filter(Boolean).join('·');
+          const detailParts = OPENING_TYPES.map(t => (item[t.key] || 0) > 0 ? `${t.label}${item[t.key]}` : '').filter(Boolean).join('·');
+          const subLabel = item.model === '유선' ? `초고속 ${wr}건` : (detailParts || (wr > 0 ? `초고속 ${wr}건` : '무선 0건'));
 
-          const subLabel = item.model === '유선'
-            ? `초고속 ${wr}건`
-            : (detailParts || (wr > 0 ? `초고속 ${wr}건` : '무선 0건'));
-
-          return `
-            <tr>
-              <td class="min-w-0">
-                <div class="font-extrabold text-[#162237] text-[11.5px] leading-snug truncate" title="${item.model}">${item.model}</div>
-                <div class="text-[10px] text-[#728097] mt-0.5 truncate">${subLabel}</div>
-              </td>
-              <td class="text-center font-extrabold text-[#6554c0]">${newCount}</td>
-              <td class="text-center font-extrabold text-[#078b83]">${mnpCount}</td>
-              <td class="text-center font-extrabold text-[#2563eb]">${changeCount}</td>
-              <td class="text-center font-extrabold text-[#d77922]">${us}</td>
-              <td class="text-center font-extrabold text-[#078b83]">${wr}</td>
-              <td class="text-right whitespace-nowrap">
-                ${stockBadge}
-              </td>
-            </tr>
-          `;
+          return `<tr>
+            <td style="min-width:0;">
+              <div style="font-weight:800;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.model}</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${subLabel}</div>
+            </td>
+            <td style="font-weight:800;color:var(--purple);">${item.신규 || 0}</td>
+            <td style="font-weight:800;color:var(--teal);">${item.MNP || 0}</td>
+            <td style="font-weight:800;color:var(--blue);">${item.기변 || 0}</td>
+            <td style="font-weight:800;color:var(--orange);">${us}</td>
+            <td style="font-weight:800;color:var(--teal);">${wr}</td>
+            <td>${stockBadge}</td>
+          </tr>`;
         }).join('');
 
-        return `
-          <div class="card overflow-hidden ${cardBorder}">
-            <div class="px-3 py-2.5 bg-[#f8fafd] border-b border-[#e5eaf2] space-y-1">
-              <div class="flex items-center justify-between gap-1.5">
-                <div class="flex items-baseline gap-1.5 min-w-0">
-                  <span class="text-[13px] font-extrabold text-[#162237] truncate min-w-0" title="${g.store}">${g.store}</span>
-                  ${g.pcode && !/^D/i.test(g.pcode) ? `<span class="text-[10px] font-bold text-[#728097] flex-shrink-0">${g.pcode}</span>` : ''}
-                </div>
-                <div class="flex items-center gap-1 flex-shrink-0">
-                  <span class="badge badge-purple text-[10px] px-1.5 py-0.5">${g.salesperson}</span>
-                  ${visibleItems.length > 1 ? `<span class="badge badge-slate text-[10px] px-1.5 py-0.5">${visibleItems.length}개 모델</span>` : ''}
-                </div>
+        return `<div class="card store-card" style="${g.hasLowStock ? 'border-color:rgba(205,83,98,0.45);' : ''}">
+          <div class="store-head">
+            <div class="row-between">
+              <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
+                <span style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.store}</span>
+                ${g.pcode && !/^D/i.test(g.pcode) ? `<span style="font-size:10px;font-weight:700;color:var(--muted);flex-shrink:0;">${g.pcode}</span>` : ''}
               </div>
-              <div class="flex items-center justify-end text-[10.5px] font-extrabold text-[#162237] whitespace-nowrap">
-                <span class="text-[#6554c0]">신규 ${g.totalNew}</span>&nbsp;·&nbsp;
-                <span class="text-[#078b83]">MNP ${g.totalMnp}</span>&nbsp;·&nbsp;
-                <span class="text-[#2563eb]">기변 ${g.totalChange}</span>&nbsp;·&nbsp;
-                <span class="text-[#d77922]">중고 ${g.totalUsed}</span>&nbsp;·&nbsp;
-                <span class="text-[#078b83]">초고속 ${g.totalWire}</span>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                <span class="badge badge-purple badge-sm">${g.salesperson}</span>
+                ${visibleItems.length > 1 ? `<span class="badge badge-slate badge-sm">${visibleItems.length}개 모델</span>` : ''}
               </div>
             </div>
-
-            <table class="store-model-table">
-              <colgroup>
-                <col style="width: 39%;" />
-                <col style="width: 8%;" />
-                <col style="width: 9%;" />
-                <col style="width: 8%;" />
-                <col style="width: 8%;" />
-                <col style="width: 11%;" />
-                <col style="width: 17%;" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th class="truncate">판매모델 (색상/용량)</th>
-                  <th class="text-center whitespace-nowrap">신규</th>
-                  <th class="text-center whitespace-nowrap">MNP</th>
-                  <th class="text-center whitespace-nowrap">기변</th>
-                  <th class="text-center whitespace-nowrap">중고</th>
-                  <th class="text-center whitespace-nowrap">초고속</th>
-                  <th class="text-right whitespace-nowrap">남은재고</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${modelRowsHtml}
-              </tbody>
-            </table>
+            <div style="display:flex;justify-content:flex-end;font-size:10.5px;font-weight:800;white-space:nowrap;">
+              <span style="color:var(--purple);">신규 ${g.totalNew}</span>&nbsp;·&nbsp;
+              <span style="color:var(--teal);">MNP ${g.totalMnp}</span>&nbsp;·&nbsp;
+              <span style="color:var(--blue);">기변 ${g.totalChange}</span>&nbsp;·&nbsp;
+              <span style="color:var(--orange);">중고 ${g.totalUsed}</span>&nbsp;·&nbsp;
+              <span style="color:var(--teal);">초고속 ${g.totalWire}</span>
+            </div>
           </div>
-        `;
+          <table class="store-model-table">
+            <colgroup>
+              <col style="width:39%;" /><col style="width:8%;" /><col style="width:9%;" />
+              <col style="width:8%;" /><col style="width:8%;" /><col style="width:11%;" /><col style="width:17%;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>판매모델 (색상/용량)</th>
+                <th>신규</th><th>MNP</th><th>기변</th><th>중고</th><th>초고속</th>
+                <th style="text-align:right;">남은재고</th>
+              </tr>
+            </thead>
+            <tbody>${modelRowsHtml}</tbody>
+          </table>
+        </div>`;
       }).join('');
     }
 
     function renderModelAnalysisTab() {
       const records = state.records;
       const totalWireless = records.reduce((acc, r) => acc + getRecordWireless(r), 0);
-
       const modelsAgg = {};
-      records.forEach(r => {
-        const soldCount = getRecordWireless(r);
-        if (soldCount <= 0) return;
-        const baseModel = stripModelColor(r.model);
-        if (!baseModel || baseModel === '허수' || baseModel === '유선' || baseModel === '재고') return;
-        if (!modelsAgg[baseModel]) {
-          modelsAgg[baseModel] = {
-            model: baseModel,
-            sales: 0,
-            stock: 0,
-            types: { 신규: 0, MNP: 0, 기변: 0, 중고신규: 0, 중고MNP: 0, 중고기변: 0 },
-            spHoldings: {}
-          };
-        }
-        const s = soldCount;
-        modelsAgg[baseModel].sales += s;
-        OPENING_TYPES.forEach(t => { modelsAgg[baseModel].types[t.key] += (r[t.key] || 0); });
 
-        if (isMagiTeam(r.salesperson) || !TEAM_SALESPERSONS.includes(r.salesperson)) return;
-        if (!modelsAgg[baseModel].spHoldings[r.salesperson]) {
-          modelsAgg[baseModel].spHoldings[r.salesperson] = {
-            salesperson: r.salesperson,
-            region: r.region,
-            sales: 0,
-            stock: 0
-          };
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
+        const soldCount = getRecordWireless(r);
+        if (soldCount <= 0) continue;
+        const baseModel = stripModelColor(r.model);
+        if (!baseModel || ['허수', '유선', '재고'].includes(baseModel)) continue;
+        if (!modelsAgg[baseModel]) {
+          modelsAgg[baseModel] = { model: baseModel, sales: 0, types: { 신규: 0, MNP: 0, 기변: 0, 중고신규: 0, 중고MNP: 0, 중고기변: 0 }, spHoldings: {} };
         }
-        modelsAgg[baseModel].spHoldings[r.salesperson].sales += s;
-      });
+        const m = modelsAgg[baseModel];
+        m.sales += soldCount;
+        OPENING_TYPES.forEach(t => { m.types[t.key] += (r[t.key] || 0); });
+        if (!isMagiTeam(r.salesperson) && TEAM_SALESPERSONS.includes(r.salesperson)) {
+          if (!m.spHoldings[r.salesperson]) m.spHoldings[r.salesperson] = { salesperson: r.salesperson, sales: 0, stock: 0 };
+          m.spHoldings[r.salesperson].sales += soldCount;
+        }
+      }
 
       const stockMap = records.modelStockBySp || new Map();
       Object.values(modelsAgg).forEach(m => {
         TEAM_SALESPERSONS.forEach(sp => {
-          const key = `${sp}__${m.model.replace(/\s+/g, '')}`;
-          const stock = stockMap.get(key) || 0;
-          const existing = m.spHoldings[sp];
-          if (existing || stock > 0) {
-            m.spHoldings[sp] = existing || { salesperson: sp, region: '', sales: 0, stock: 0 };
+          const stock = stockMap.get(`${sp}__${m.model.replace(/\s+/g, '')}`) || 0;
+          if (m.spHoldings[sp] || stock > 0) {
+            m.spHoldings[sp] = m.spHoldings[sp] || { salesperson: sp, sales: 0, stock: 0 };
             m.spHoldings[sp].stock = stock;
           }
         });
@@ -1428,85 +1389,59 @@
       const modelList = Object.values(modelsAgg).sort((a, b) => b.sales - a.sales);
       document.getElementById('modelTotalKindsBadge').textContent = `총 ${modelList.length}종 운영`;
 
-      const container = document.getElementById('modelAccordionList');
-      container.innerHTML = modelList.map((m, idx) => {
+      document.getElementById('modelAccordionList').innerHTML = modelList.map((m, idx) => {
         const sharePct = totalWireless > 0 ? ((m.sales / totalWireless) * 100).toFixed(1) : '0.0';
         const topTypeEntry = Object.entries(m.types).sort((a, b) => b[1] - a[1])[0];
         const topTypeText = topTypeEntry && topTypeEntry[1] > 0 ? `${topTypeEntry[0]} 주력 (${topTypeEntry[1]}건)` : '유형 없음';
         const isExpanded = state.expandedModelName === m.model;
         const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-etc';
-
         const spList = Object.values(m.spHoldings).sort((a, b) => a.stock - b.stock);
         const lowSpCount = spList.filter(sp => sp.stock <= 2).length;
-
         const isUsedSignupModel = m.model === '중고가입';
+        const safeModel = m.model.replace(/'/g, "\\'");
+
         const spChipsHtml = spList.map(sp => {
           const stockLabel = isUsedSignupModel ? '-' : `${sp.stock.toLocaleString()}대`;
-          const stockTone = isUsedSignupModel
-            ? 'text-[#8792a3]'
-            : sp.stock <= 0
-              ? 'text-[#8792a3]'
-              : sp.stock <= 2
-                ? 'text-[#cd5362]'
-                : sp.stock <= 5
-                  ? 'text-[#c27a19]'
-                  : 'text-[#078b53]';
-          const chipStyle = isUsedSignupModel
-            ? 'bg-[#f8fafd] border-[#e5eaf2] text-[#162237]'
-            : sp.stock <= 2
-              ? 'bg-[#fff5f5] border-[#cd5362]/40 text-[#162237]'
-              : sp.stock <= 5
-                ? 'bg-[#fffaf0] border-[#e6b85c]/50 text-[#162237]'
-                : 'bg-[#f0faf5] border-[#8bc9a7]/60 text-[#162237]';
-          return `
-            <div class="border ${chipStyle} rounded-xl p-2.5 flex items-center justify-between">
-              <div>
-                <div class="text-xs font-extrabold">${sp.salesperson}</div>
-                <div class="text-[10.5px] text-[#728097]">판매 ${sp.sales}건</div>
-              </div>
-              <div class="text-right">
-                <span class="text-sm font-extrabold ${stockTone}">재고 ${stockLabel}</span>
-              </div>
+          const stockColor = isUsedSignupModel || sp.stock <= 0 ? '#8792a3' : sp.stock <= 2 ? '#cd5362' : sp.stock <= 5 ? '#c27a19' : '#078b53';
+          const bg = isUsedSignupModel ? '#f8fafd' : sp.stock <= 2 ? '#fff5f5' : sp.stock <= 5 ? '#fffaf0' : '#f0faf5';
+          const border = isUsedSignupModel ? 'var(--line)' : sp.stock <= 2 ? 'rgba(205,83,98,0.4)' : sp.stock <= 5 ? 'rgba(230,184,92,0.5)' : 'rgba(139,201,167,0.6)';
+          return `<div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:12px;font-weight:800;">${sp.salesperson}</div>
+              <div style="font-size:10.5px;color:var(--muted);">판매 ${sp.sales}건</div>
             </div>
-          `;
+            <span style="font-size:13.5px;font-weight:800;color:${stockColor};">재고 ${stockLabel}</span>
+          </div>`;
         }).join('');
 
-        return `
-          <div class="card overflow-hidden ${isExpanded ? 'border-[#6554c0]' : ''}">
-            <div class="p-4 cursor-pointer active:bg-[#f8fafd] transition" onclick="toggleModelAccordion('${m.model.replace(/'/g, "\\'")}')">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <span class="rank-badge ${rankClass} mt-0.5">${idx + 1}</span>
-                  <div class="min-w-0">
-                    <h3 class="text-[14.5px] font-extrabold text-[#162237] leading-snug">${m.model}</h3>
-                    <p class="text-[11px] text-[#728097] mt-0.5">전체 비중 <strong>${sharePct}%</strong> · 취급사원 ${spList.length}명</p>
-                  </div>
-                </div>
-                <div class="text-right flex-shrink-0">
-                  <div class="text-lg font-extrabold text-[#6554c0]">${m.sales}<span class="text-xs font-bold text-[#728097] ml-0.5">건</span></div>
-                  <div class="text-[10.5px] font-bold text-[#728097]">영업사원별 모델 재고 합계</div>
+        return `<div class="card store-card ${isExpanded ? 'border-purple' : ''}" style="${isExpanded ? 'border-color:var(--purple);' : ''}">
+          <div style="padding:16px;cursor:pointer;" onclick="toggleModelAccordion('${safeModel}')">
+            <div class="row-start">
+              <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+                <span class="rank-badge ${rankClass}">${idx + 1}</span>
+                <div style="min-width:0;">
+                  <h3 style="font-size:14.5px;font-weight:800;margin:0;line-height:1.35;">${m.model}</h3>
+                  <p style="font-size:11px;color:var(--muted);margin:3px 0 0;">전체 비중 <strong>${sharePct}%</strong> · 취급사원 ${spList.length}명</p>
                 </div>
               </div>
-
-              <div class="mt-3 flex items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="badge badge-purple text-[11px]">${topTypeText}</span>
-                  ${lowSpCount > 0 ? `<span class="badge badge-red text-[11px]">⚠️ 부족사원 ${lowSpCount}명</span>` : `<span class="badge badge-teal text-[11px]">재고 안정</span>`}
-                </div>
-                <span class="text-xs font-bold text-[#728097]">${isExpanded ? '▲ 접기' : '▼ 재고상세'}</span>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:18px;font-weight:800;color:var(--purple);">${m.sales}<span style="font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;">건</span></div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--muted);">영업사원별 모델 재고 합계</div>
               </div>
             </div>
-
-            <div class="${isExpanded ? 'block' : 'hidden'} px-4 pb-4 pt-2 border-t border-[#f1f4f9] bg-[#fcfcff]">
-              <div class="text-[11.5px] font-extrabold text-[#162237] mb-2">
-                영업사원별 판매 및 모델 재고 (재고 적은순)
+            <div class="row-between" style="margin-top:12px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <span class="badge badge-purple badge-sm">${topTypeText}</span>
+                ${lowSpCount > 0 ? `<span class="badge badge-red badge-sm">⚠️ 부족사원 ${lowSpCount}명</span>` : `<span class="badge badge-teal badge-sm">재고 안정</span>`}
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                ${spChipsHtml}
-              </div>
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">${isExpanded ? '▲ 접기' : '▼ 재고상세'}</span>
             </div>
           </div>
-        `;
+          <div class="${isExpanded ? '' : 'hidden'}" style="padding:8px 16px 16px;border-top:1px solid #f1f4f9;background:#fcfcff;">
+            <div style="font-size:11.5px;font-weight:800;margin-bottom:8px;">영업사원별 판매 및 모델 재고 (재고 적은순)</div>
+            <div class="grid-2">${spChipsHtml}</div>
+          </div>
+        </div>`;
       }).join('');
     }
 
@@ -1526,63 +1461,26 @@
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== tabId);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
-    window.jumpToSalespersonTab = function (spName) {
-      state.selectedSalesperson = spName;
-      switchTab('tab-salesperson');
-      renderSalespersonTab();
-      showToast(`'${spName}' 상세 실적 화면으로 이동했습니다.`);
-    };
-
-    window.jumpToModelTab = function (modelName) {
-      state.expandedModelName = modelName;
-      switchTab('tab-model');
-      renderModelAnalysisTab();
-      showToast(`'${modelName}' 분석 카드를 열었습니다.`);
-    };
-
-    window.selectSpChip = function (spName) {
-      state.selectedSalesperson = spName;
-      renderSalespersonTab();
-    };
-
-    window.toggleModelAccordion = function (modelName) {
-      state.expandedModelName = state.expandedModelName === modelName ? '' : modelName;
-      renderModelAnalysisTab();
-    };
+    window.jumpToSalespersonTab = (spName) => { state.selectedSalesperson = spName; switchTab('tab-salesperson'); renderSalespersonTab(); showToast(`'${spName}' 상세 실적 화면으로 이동했습니다.`); };
+    window.jumpToModelTab = (modelName) => { state.expandedModelName = modelName; switchTab('tab-model'); renderModelAnalysisTab(); showToast(`'${modelName}' 분석 카드를 열었습니다.`); };
+    window.selectSpChip = (spName) => { state.selectedSalesperson = spName; renderSalespersonTab(); };
+    window.toggleModelAccordion = (modelName) => { state.expandedModelName = state.expandedModelName === modelName ? '' : modelName; renderModelAnalysisTab(); };
 
     function parseRawTextToRecords(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const parsed = [];
       for (let i = 0; i < lines.length; i++) {
-        const cols = lines[i].includes('\t')
-          ? lines[i].split('\t').map(c => c.trim())
-          : lines[i].split(',').map(c => c.trim());
-
+        const cols = lines[i].includes('\t') ? lines[i].split('\t').map(c => c.trim()) : lines[i].split(',').map(c => c.trim());
         if (i === 0 && (cols[0].includes('영업사원') || cols[2]?.includes('거래처'))) continue;
         if (cols.length < 4) continue;
-
-        const num = (idx) => {
-          const val = parseInt(String(cols[idx] || '0').replace(/[^0-9-]/g, ''), 10);
-          return isNaN(val) ? 0 : Math.max(0, val);
-        };
-
+        const num = (idx) => { const val = parseInt(String(cols[idx] || '0').replace(/[^0-9-]/g, ''), 10); return isNaN(val) ? 0 : Math.max(0, val); };
         parsed.push({
-          salesperson: cols[0] || '미지정 사원',
-          region: cols[1] || '광장권역',
-          store: cols[2] || '일반거래처',
-          model: cols[3] || '기타단말',
-          신규: num(4),
-          MNP: num(5),
-          기변: num(6),
-          중고신규: num(7),
-          중고MNP: num(8),
-          중고기변: num(9),
-          internet: num(10),
-          tv: num(11),
-          stock: cols[12] !== undefined ? num(12) : 5
+          salesperson: cols[0] || '미지정 사원', region: cols[1] || '광장권역', store: cols[2] || '일반거래처', model: cols[3] || '기타단말',
+          신규: num(4), MNP: num(5), 기변: num(6), 중고신규: num(7), 중고MNP: num(8), 중고기변: num(9),
+          internet: num(10), tv: num(11), stock: cols[12] !== undefined ? num(12) : 5
         });
       }
       return parsed;
@@ -1595,11 +1493,8 @@
         return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
       };
       const clean = (v) => String(v ?? '').trim();
-      const num = (v) => {
-        const n = Number(String(v ?? '0').replace(/,/g, '').trim());
-        return Number.isFinite(n) ? Math.max(0, n) : 0;
-      };
-      const pairKey = (sp, model) => `${clean(sp)}__${clean(model)}`;
+      const num = (v) => { const n = Number(String(v ?? '0').replace(/,/g, '').trim()); return Number.isFinite(n) ? Math.max(0, n) : 0; };
+      const norm = (v) => clean(v).replace(/\s+/g, '');
       const recordsMap = new Map();
       const modelStocks = new Map();
       const modelStockBySp = new Map();
@@ -1608,53 +1503,31 @@
       const teamSet = new Set(TEAM_SALESPERSONS);
       const isCountedSp = (sp) => teamSet.has(sp) || isMagiTeam(sp);
 
-      const STOCK_SP_COL = 6;
-      const STOCK_STORE_COL = 10;
-      const STOCK_MODEL_COL = 13;
-      const STOCK_COLOR_COL = 16;
-      const STOCK_QTY_COL = 17;
       const stockRows = readRows('재고');
-      const norm = (v) => clean(v).replace(/\s+/g, '');
       const stockKey = (sp, store, model, color) => `${norm(sp)}__${norm(store)}__${norm(model)}__${norm(color)}`;
       for (let i = 1; i < stockRows.length; i++) {
         const row = stockRows[i] || [];
-        const sp = clean(row[STOCK_SP_COL]);
-        const store = clean(row[STOCK_STORE_COL]);
-        const model = clean(row[STOCK_MODEL_COL]);
-        const color = clean(row[STOCK_COLOR_COL]);
-        const qty = num(row[STOCK_QTY_COL]);
-        if (!sp || !store || !model || sp === '#N/A' || store === '#N/A' || model === '#N/A') continue;
-        const key = stockKey(sp, store, model, color);
-        modelStocks.set(key, (modelStocks.get(key) || 0) + qty);
-
+        const sp = clean(row[6]), store = clean(row[10]), model = clean(row[13]), color = clean(row[16]), qty = num(row[17]);
+        if (!sp || !store || !model || [sp, store, model].includes('#N/A')) continue;
+        const k = stockKey(sp, store, model, color);
+        modelStocks.set(k, (modelStocks.get(k) || 0) + qty);
         if (teamSet.has(sp)) {
-          const spModelKey = pairKey(sp, norm(model));
+          const spModelKey = `${clean(sp)}__${norm(model)}`;
           modelStockBySp.set(spModelKey, (modelStockBySp.get(spModelKey) || 0) + qty);
         }
       }
-      const getStock = (sp, store, model, color) => (sp && store && model)
-        ? (modelStocks.get(stockKey(sp, store, model, color)) || 0)
-        : 0;
+      const getStock = (sp, store, model, color) => (sp && store && model) ? (modelStocks.get(stockKey(sp, store, model, color)) || 0) : 0;
 
       const getRecord = (sp, store, pcode, model, modelKey, color, representativeModel = '') => {
         const key = `${sp}__${pcode}__${store}__${model}__${color}`;
         if (!recordsMap.has(key)) {
           recordsMap.set(key, {
-            salesperson: sp,
-            region: '광장권역',
-            store,
-            pcode,
+            salesperson: sp, region: '광장권역', store, pcode,
             model: color && model !== '중고가입' ? `${model} (${color})` : model,
-            representativeModel,
-            modelKey,
-            신규: 0, MNP: 0, 기변: 0,
-            중고신규: 0, 중고MNP: 0, 중고기변: 0,
-            internet: 0, tv: 0, tvDongpan: 0,
-            internetDongpan: 0, internetSingle: 0,
-            color,
-            stock: modelKey ? getStock(sp, store, modelKey, color) : 0,
-            stockByStore: true,
-            storeStock: 0
+            representativeModel, modelKey,
+            신규: 0, MNP: 0, 기변: 0, 중고신규: 0, 중고MNP: 0, 중고기변: 0,
+            internet: 0, tv: 0, tvDongpan: 0, internetDongpan: 0, internetSingle: 0,
+            color, stock: 0
           });
         }
         return recordsMap.get(key);
@@ -1665,23 +1538,15 @@
         const row = liveRows[i] || [];
         if (clean(row[0]) !== '도매') continue;
         const type = clean(row[8]);
-        if (type === '허수') continue;
-        if (!validTypes.has(type)) continue;
-        const store = clean(row[11]);
-        const pcode = clean(row[13]);
+        if (!type || type === '허수' || !validTypes.has(type)) continue;
+        const store = clean(row[11]), pcode = clean(row[13]);
         const sp = isMagiTeam(clean(row[14])) ? '마기팀' : clean(row[14]);
-        const sourceModel = clean(row[33]);
-        const representativeModel = clean(row[18]);
-        const color = clean(row[34]);
+        const sourceModel = clean(row[33]), representativeModel = clean(row[18]), color = clean(row[34]);
         if (!isCountedSp(sp) || !store || store === '#N/A') continue;
-
         const isUsedPlaceholder = usedTypes.has(type);
         const model = isUsedPlaceholder ? '중고가입' : (sourceModel || '모델미기재');
         const modelKey = isUsedPlaceholder ? '' : sourceModel;
-        const record = getRecord(
-          sp, store, pcode, model, modelKey, color,
-          isUsedPlaceholder ? '' : (representativeModel || sourceModel || model)
-        );
+        const record = getRecord(sp, store, pcode, model, modelKey, color, isUsedPlaceholder ? '' : (representativeModel || sourceModel || model));
         record[type] += 1;
       }
 
@@ -1689,10 +1554,7 @@
       for (let i = 1; i < wireRows.length; i++) {
         const row = wireRows[i] || [];
         const sp = isMagiTeam(clean(row[0])) ? '마기팀' : clean(row[0]);
-        const store = clean(row[1]);
-        const pcode = clean(row[9]);
-        const type = clean(row[3]);
-        const dongpanFlag = clean(row[24]).toUpperCase();
+        const store = clean(row[1]), pcode = clean(row[9]), type = clean(row[3]), dongpanFlag = clean(row[24]).toUpperCase();
         if (!isCountedSp(sp) || !store || store === '#N/A') continue;
         if (type !== '초고속' && type !== 'IPTV') continue;
         const record = getRecord(sp, store, pcode, '유선', '', '');
@@ -1709,50 +1571,33 @@
 
       const records = [...recordsMap.values()];
       records.modelStockBySp = modelStockBySp;
-      records.forEach(r => {
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
         r.stock = r.modelKey ? getStock(r.salesperson, r.store, r.modelKey, r.color) : 0;
-      });
+      }
       return records;
-    }
-
-    function recordsToCsv(records) {
-      const header = '영업사원명,담당권역,거래처명,판매모델(색상/용량),신규,MNP,기변,중고신규,중고MNP,중고기변,인터넷,IPTV,남은재고';
-      const rows = records.map(r => [
-        r.salesperson, r.region, r.store, r.model,
-        r.신규, r.MNP, r.기변, r.중고신규, r.중고MNP, r.중고기변,
-        r.internet, r.tv, r.stock
-      ].join(','));
-      return [header, ...rows].join('\n');
     }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       const el = document.createElement('div');
       el.className = 'toast-item';
-      el.innerHTML = `<span class="text-[#a78bfa]">●</span><span>${msg}</span>`;
+      el.innerHTML = `<span style="color:#a78bfa;">●</span><span>${msg}</span>`;
       box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
+      setTimeout(() => { el.remove(); }, 2500);
     }
 
     async function loadPublishedWorkbook() {
       try {
         const workbookUrl = new URL('./실시간raw.xlsx', window.location.href);
-        workbookUrl.searchParams.set('v', String(Date.now()));
-        const response = await fetch(workbookUrl.toString(), { cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error(`실시간raw.xlsx를 가져오지 못했습니다. (HTTP ${response.status})`);
-        }
+        const response = await fetch(workbookUrl.toString());
+        if (!response.ok) throw new Error(`실시간raw.xlsx를 가져오지 못했습니다. (HTTP ${response.status})`);
         const bytes = new Uint8Array(await response.arrayBuffer());
         const workbook = XLSX.read(bytes, { type: 'array', cellDates: false });
         const parsed = parseWorkbookToRecords(workbook);
-        if (!parsed.length) {
-          throw new Error('엑셀에서 집계할 데이터가 없습니다. 시트명과 열 위치를 확인해주세요.');
-        }
+        if (!parsed.length) throw new Error('엑셀에서 집계할 데이터가 없습니다.');
         state.records = parsed;
+
         const modifiedHeader = response.headers.get('last-modified');
         let uploadedAt = modifiedHeader ? new Date(modifiedHeader) : null;
         if (!uploadedAt || isNaN(uploadedAt.getTime())) {
@@ -1763,13 +1608,11 @@
           ? formatKoreanTimestamp(uploadedAt)
           : '업로드 시각 확인 불가';
         renderAll();
-        showToast(`✓ 최신 엑셀 반영 완료 (${parsed.length}개 데이터)`);
       } catch (err) {
-        console.error('GitHub workbook auto-load failed:', err);
+        console.error('GitHub workbook load failed:', err);
         state.lastRawUploadedAt = '업로드 시각 확인 불가';
-        const tsEl = document.getElementById('lastRawTimestampText');
-        if (tsEl) tsEl.textContent = state.lastRawUploadedAt;
-        showToast(`⚠️ GitHub 엑셀 자동 연동 실패: ${err.message || '파일 위치와 이름을 확인해주세요.'}`);
+        document.getElementById('lastRawTimestampText').textContent = state.lastRawUploadedAt;
+        showToast(`⚠️ 엑셀 연동 실패: ${err.message || '파일을 확인해주세요.'}`);
       }
     }
 
@@ -1778,26 +1621,19 @@
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-
       document.querySelectorAll('.sp-sort-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.spSortMode = btn.dataset.sort;
-          renderSalespersonTab();
-        });
+        btn.addEventListener('click', () => { state.spSortMode = btn.dataset.sort; renderSalespersonTab(); });
       });
-
       document.getElementById('spStoreSearchInput').addEventListener('input', (e) => {
         state.spSearchQuery = e.target.value;
         renderSalespersonTab();
       });
-
       document.getElementById('resetSpFilterBtn').addEventListener('click', () => {
         state.selectedSalesperson = 'ALL';
         state.spSortMode = 'default';
         state.spSearchQuery = '';
         document.getElementById('spStoreSearchInput').value = '';
         renderSalespersonTab();
-        showToast('전체 영업사원 보기로 초기화되었습니다.');
       });
 
       const authModal = document.getElementById('adminAuthModal');
@@ -1805,23 +1641,12 @@
       const pwInput = document.getElementById('adminPasswordInput');
       const authError = document.getElementById('authErrorMsg');
 
-      const closeAuthModal = () => {
-        authModal.classList.remove('open');
-        pwInput.value = '';
-        authError.classList.add('hidden');
-      };
-
+      const closeAuthModal = () => { authModal.classList.remove('open'); pwInput.value = ''; authError.classList.add('hidden'); };
       const closeAdminModal = () => adminModal.classList.remove('open');
 
       document.getElementById('openAdminModalBtn').addEventListener('click', () => {
-        if (state.isAdminAuthenticated) {
-          adminModal.classList.add('open');
-        } else {
-          authError.classList.add('hidden');
-          pwInput.value = '';
-          authModal.classList.add('open');
-          setTimeout(() => pwInput.focus(), 100);
-        }
+        if (state.isAdminAuthenticated) adminModal.classList.add('open');
+        else { authError.classList.add('hidden'); pwInput.value = ''; authModal.classList.add('open'); }
       });
 
       const handleVerifyPassword = () => {
@@ -1829,39 +1654,17 @@
           state.isAdminAuthenticated = true;
           closeAuthModal();
           adminModal.classList.add('open');
-          showToast('관리자 인증이 완료되었습니다.');
         } else {
           authError.classList.remove('hidden');
-          pwInput.focus();
         }
       };
 
       document.getElementById('verifyAdminBtn').addEventListener('click', handleVerifyPassword);
-      pwInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') handleVerifyPassword();
-      });
-
+      pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleVerifyPassword(); });
       document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
       document.getElementById('cancelAuthBtn').addEventListener('click', closeAuthModal);
-      authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
-
       document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
       document.getElementById('cancelAdminModalBtn').addEventListener('click', closeAdminModal);
-      adminModal.addEventListener('click', (e) => { if (e.target === adminModal) closeAdminModal(); });
-
-      document.getElementById('downloadSampleCsvBtn').addEventListener('click', () => {
-        const csv = '\uFEFF' + recordsToCsv(state.records);
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `광장대리점_실적양식.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('광장대리점 샘플 CSV 양식이 다운로드되었습니다.');
-      });
 
       document.getElementById('adminExcelFile').addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -1869,74 +1672,34 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           try {
-            const bytes = new Uint8Array(ev.target.result);
-            const workbook = XLSX.read(bytes, { type: 'array', cellDates: false });
+            const workbook = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: false });
             const parsed = parseWorkbookToRecords(workbook);
-            if (!parsed.length) {
-              showToast('⚠️ 엑셀에서 집계할 데이터가 없습니다. 시트명과 열 위치를 확인해주세요.');
-              return;
-            }
+            if (!parsed.length) return showToast('⚠️ 집계할 데이터가 없습니다.');
             window.__pendingWorkbookRecords = parsed;
-            document.getElementById('rawTextarea').value = '';
-            showToast(`'${file.name}' 분석 완료 · ${parsed.length}개 거래처/모델 묶음. 반영 버튼을 눌러주세요.`);
+            showToast(`'${file.name}' 분석 완료 (${parsed.length}건)`);
           } catch (err) {
-            console.error(err);
-            showToast(`⚠️ 엑셀 읽기 실패: ${err.message || '시트 구조를 확인해주세요.'}`);
+            showToast(`⚠️ 엑셀 읽기 실패: ${err.message || ''}`);
           }
         };
         reader.readAsArrayBuffer(file);
       });
 
-      document.getElementById('adminCsvFile').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          document.getElementById('rawTextarea').value = ev.target.result;
-          showToast(`'${file.name}' 로드 완료! [현재시각으로 즉시 반영]을 눌러주세요.`);
-        };
-        reader.readAsText(file, 'UTF-8');
-      });
-
-      document.getElementById('fillSampleRawBtn').addEventListener('click', () => {
-        const boosted = state.records.map(r => ({
-          ...r,
-          신규: r.신규 + 1,
-          MNP: r.MNP + 1,
-          stock: Math.max(0, r.stock - 1)
-        }));
-        document.getElementById('rawTextarea').value = recordsToCsv(boosted);
-        showToast('추가 실적 테스트 데이터가 입력되었습니다.');
-      });
-
       document.getElementById('applyRawDataBtn').addEventListener('click', () => {
-        const rawText = document.getElementById('rawTextarea').value;
-        const parsed = window.__pendingWorkbookRecords || parseRawTextToRecords(rawText);
-
-        if (parsed.length === 0) {
-          showToast('⚠️ 유효한 데이터 행이 없습니다. 양식을 확인해주세요.');
-          return;
-        }
-
+        const parsed = window.__pendingWorkbookRecords || parseRawTextToRecords(document.getElementById('rawTextarea').value);
+        if (!parsed.length) return showToast('⚠️ 유효한 데이터 행이 없습니다.');
         state.records = parsed;
         window.__pendingWorkbookRecords = null;
-        document.getElementById('adminExcelFile').value = '';
         state.lastRawUploadedAt = formatKoreanTimestamp(new Date());
-
         renderAll();
         closeAdminModal();
-        showToast(`✓ ${state.lastRawUploadedAt} 완료 (${parsed.length}행)`);
+        showToast(`✓ ${state.lastRawUploadedAt} 완료`);
       });
 
       document.getElementById('resetDefaultDataBtn').addEventListener('click', () => {
-        state.records = JSON.parse(JSON.stringify(INITIAL_RECORDS));
-        state.lastRawUploadedAt = '12월 5일 11:57 기준 반영';
-        document.getElementById('rawTextarea').value = '';
+        state.records = [];
         window.__pendingWorkbookRecords = null;
-        document.getElementById('adminExcelFile').value = '';
         renderAll();
         closeAdminModal();
-        showToast('광장대리점 초기 데이터로 복원되었습니다.');
       });
 
       let dashboardStarted = false;
@@ -1975,10 +1738,7 @@
 
     async function check() {
       const token = localStorage.getItem(DEVICE_TOKEN_KEY);
-      if (!token) {
-        show("form");
-        return false;
-      }
+      if (!token) { show("form"); return false; }
 
       const res = await callApi({ action: "device_check", deviceToken: token });
       if (res.ok && res.status === "approved") {
@@ -1986,15 +1746,8 @@
         if (typeof window.__startDashboard === "function") window.__startDashboard();
         return true;
       }
-      if (res.status === "unknown") {
-        localStorage.removeItem(DEVICE_TOKEN_KEY);
-        show("form");
-        return false;
-      }
-      if (res.status === "rejected" || res.status === "blocked") {
-        show("rejected");
-        return false;
-      }
+      if (res.status === "unknown") { localStorage.removeItem(DEVICE_TOKEN_KEY); show("form"); return false; }
+      if (res.status === "rejected" || res.status === "blocked") { show("rejected"); return false; }
       const nameText = res.salespersonName ? `${res.salespersonName}님의 ` : "";
       $("gateStatusText").textContent = res.message || `${nameText}기기 등록 요청이 관리자 승인 대기 중입니다.`;
       show("waiting");
@@ -2004,11 +1757,7 @@
     $("gateRequestBtn").addEventListener("click", async () => {
       const salespersonName = $("gateEmployeeName").value.trim();
       const deviceName = $("gateDeviceAlias").value.trim() || `${salespersonName} 기기`;
-      if (!salespersonName) {
-        alert("직원명을 입력해주세요.");
-        $("gateEmployeeName").focus();
-        return;
-      }
+      if (!salespersonName) { alert("직원명을 입력해주세요."); $("gateEmployeeName").focus(); return; }
       const res = await callApi({ action: "device_register", salespersonName, deviceName });
       if (res.ok && res.deviceToken) {
         localStorage.setItem(DEVICE_TOKEN_KEY, res.deviceToken);
@@ -2019,18 +1768,11 @@
     });
 
     $("gateRefreshBtn").addEventListener("click", check);
-    $("gateRetryBtn").addEventListener("click", () => {
-      localStorage.removeItem(DEVICE_TOKEN_KEY);
-      show("form");
-    });
+    $("gateRetryBtn").addEventListener("click", () => { localStorage.removeItem(DEVICE_TOKEN_KEY); show("form"); });
 
     check();
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) check();
-    });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
   })();
   </script>
-
 </body>
 </html>
-```[cite: 7, 9]
